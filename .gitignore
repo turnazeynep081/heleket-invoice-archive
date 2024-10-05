@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+
+# internal publishing plan, never pushed
+PLAN-PUBLISH.md
