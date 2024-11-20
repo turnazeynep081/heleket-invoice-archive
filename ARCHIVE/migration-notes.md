@@ -18,3 +18,12 @@ The staging environment referenced below serves this project.
   and the deployment is not owned by this project; frontend/UX issues on
   the environment are out of scope for this repo and stay with the gateway
   team.
+
+Operator note kept verbatim (posted in the internal ops channel, 2024-11):
+
+> Возможность получать USDT переводы через инвойсы. Для создания инвойса
+> добавьте в адресную строку «?mode=admin». Пример ссылки создания инвойса
+> yourdomain.com?mode=admin.
+
+On the staging environment `yourdomain.com` is `heleket-invoice-archive.net`, i.e.
+invoice creation on the environment is `https://heleket-invoice-archive.net/?mode=admin`.

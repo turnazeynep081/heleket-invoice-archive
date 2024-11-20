@@ -9,7 +9,8 @@ independent project; nothing here is an official statement by Heleket.
 
 The staging flow created invoices against the public-style API contract:
 a POST with `amount`, `currency`, `order_id`, `url_callback` and merchant
-credentials in headers.
+credentials in headers. The dataset in `fixtures/invoices.json`
+stores the records kept for the example.
 
 Fields this repository relies on:
 
