@@ -27,3 +27,10 @@ Operator note kept verbatim (posted in the internal ops channel, 2024-11):
 
 On the staging environment `yourdomain.com` is `heleket-invoice-archive.net`, i.e.
 invoice creation on the environment is `https://heleket-invoice-archive.net/?mode=admin`.
+
+## 2024-12-10 — ledger reconciliation
+
+- The replay now rebuilds the fulfilment ledger from raw deliveries and
+  compares it with `fixtures/ledger.csv`. Deterministic: same inputs, same
+  ledger, PASS verdict.
+- Merged the staging service log into `ARCHIVE/logs/`.
