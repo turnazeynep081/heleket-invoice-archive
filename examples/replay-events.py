@@ -8,7 +8,7 @@ staging environment produced between 2024 and 2025:
 
 The script uses only the standard library and touches nothing outside the
 repository: it does not call the Heleket API and does not write any file.
-A run is deterministic on this dataset.
+A run is deterministic and ends with ``Result: PASS`` on this dataset.
 
 Usage:
     python examples/replay-events.py
@@ -17,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import json
 import sys
@@ -140,6 +141,60 @@ def main() -> int:
               f"{row['currency']}")
     print()
 
+    # ------------------------------------------------------------------
+    # 4. Reconciliation against the recorded invoice list and ledger.csv
+    # ------------------------------------------------------------------
+    print("[5] Reconciliation")
+    by_order = {inv["order_id"]: inv for inv in invoices}
+    mismatch = []
+
+    paid_orders = {o for o, inv in by_order.items()
+                   if inv["payment_status"] == FINAL_PAID_STATUS and inv["is_final"]}
+    failed_orders = {o for o, inv in by_order.items()
+                     if inv["payment_status"] == "fail"}
+    open_orders = set(by_order) - paid_orders - failed_orders
+
+    print(f"    invoices total:                {len(invoices)}")
+    print(f"    paid and fulfilled:            {len(paid_orders)}  "
+          f"({', '.join(sorted(paid_orders))})")
+    print(f"    failed, no fulfilment:         {len(failed_orders)}  "
+          f"({', '.join(sorted(failed_orders))}, txid absent)")
+    print(f"    never finalised:               {len(open_orders)}  "
+          f"({', '.join(sorted(open_orders))}, status=wait, is_final=false)")
+
+    if set(fulfilled_orders) != paid_orders:
+        mismatch.append(f"fulfilled orders {sorted(fulfilled_orders)} != paid invoices {sorted(paid_orders)}")
+    for order_id in paid_orders:
+        inv = by_order[order_id]
+        row = next(r for r in ledger if r["order_id"] == order_id)
+        if row["txid"] != inv["txid"] or row["merchant_amount"] != inv["merchant_amount"]:
+            mismatch.append(f"{order_id}: ledger row does not match invoice record")
+
+    expected_rows = []
+    with (FIXTURES / "ledger.csv").open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            expected_rows.append(row)
+
+    computed_rows = [
+        {k: (row[k] if row[k] is not None else "") for k in expected_rows[0].keys()}
+        for row in ledger
+    ]
+    ledger_match = computed_rows == expected_rows
+    print(f"    expected ledger (fixtures/ledger.csv): {len(expected_rows)} rows, "
+          f"matches replay output: {'PASS' if ledger_match else 'FAIL'}")
+    if not ledger_match:
+        mismatch.append("computed ledger differs from fixtures/ledger.csv")
+
+    if bad_signs:
+        mismatch.append(f"{bad_signs} deliveries with invalid signature")
+
+    print()
+    if mismatch:
+        for item in mismatch:
+            print(f"    MISMATCH: {item}")
+        print("Result: FAIL")
+        return 1
+    print("Result: PASS")
     return 0
 
 

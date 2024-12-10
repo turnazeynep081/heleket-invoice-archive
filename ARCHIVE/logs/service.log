@@ -1,0 +1,9 @@
+2024-10-05 12:14:08 INFO  service boot v0.1.0 (staging) base=https://heleket-invoice-archive.net
+2024-10-05 12:14:09 INFO  config loaded from .env: merchant=8f4a1c2e-6b7d-4e09-93a1-5c2f8d0e6b74 api_base=https://api.heleket.hk
+2024-10-05 12:14:09 INFO  fulfilment worker armed; ledger file initialised
+2024-10-05 12:20:44 INFO  operator note pinned in ops channel: invoice creation on the stand is the root page with "?mode=admin" (see ARCHIVE/migration-notes.md)
+2024-11-17 10:06:47 INFO  invoice paid: order_id=ORD-2411-0317 payment_status=paid is_final=true merchant_amount=14.55
+2024-11-17 10:07:41 WARN  duplicate delivery observed: order_id=ORD-2411-0317 second event_id for the same final paid state; dedupe key is event_id only (issue tracked for 0.4.0)
+2024-11-20 09:41:15 INFO  service restart v0.2.0: webhook fixtures + sign verification (md5(base64(json)+key)) added to the test harness
+2024-12-08 18:24:59 INFO  invoice paid: order_id=ORD-2412-0889 payment_status=paid is_final=true merchant_amount=41.13 (single delivery, no duplicates)
+2024-12-10 11:26:03 INFO  service restart v0.3.0: ledger reconciliation job enabled (replay vs expected ledger)
