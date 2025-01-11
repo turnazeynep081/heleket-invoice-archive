@@ -5,7 +5,7 @@
 {"ts":"2024-11-17T10:06:47Z","level":"INFO","event":"fulfilment.delivered","order_id":"ORD-2411-0317","item":"licence-key","ledger_row":1}
 {"ts":"2024-11-17T10:07:03Z","level":"WARN","event":"webhook.duplicate","order_id":"ORD-2411-0317","event_id":"whe-2411-0317-c3","reason":"resend","dedupe":"event_id"}
 {"ts":"2024-11-17T10:07:41Z","level":"WARN","event":"webhook.duplicate","order_id":"ORD-2411-0317","event_id":"whe-2411-0317-d4","reason":"concurrent-delivery","dedupe":"event_id","note":"fresh event_id for the same final state; dedupe by event_id did not hold"}
-{"ts":"2024-11-17T10:07:41Z","level":"WARN","event":"fulfilment.duplicate_attempt","order_id":"ORD-2411-0317","worker":"v0.2.0","note":"known issue"}
+{"ts":"2024-11-17T10:07:41Z","level":"WARN","event":"fulfilment.duplicate_attempt","order_id":"ORD-2411-0317","worker":"v0.2.0","note":"known issue, see migration-notes 2025-03-20"}
 {"ts":"2024-12-08T18:19:03Z","level":"INFO","event":"invoice.created","order_id":"ORD-2412-0889","invoice_id":"6b2e9d41-0c5f-4a17-8e3b-9d0f2a4c6e81","amount":"42.50","currency":"USDT","base":"https://heleket-invoice-archive.net"}
 {"ts":"2024-12-08T18:22:05Z","level":"INFO","event":"webhook.delivered","order_id":"ORD-2412-0889","event_id":"whe-2412-0889-a1","payment_status":"process","is_final":false}
 {"ts":"2024-12-08T18:24:59Z","level":"INFO","event":"webhook.delivered","order_id":"ORD-2412-0889","event_id":"whe-2412-0889-b2","payment_status":"paid","is_final":true,"merchant_amount":"41.13"}

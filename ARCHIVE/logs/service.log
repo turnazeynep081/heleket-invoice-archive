@@ -7,3 +7,6 @@
 2024-11-20 09:41:15 INFO  service restart v0.2.0: webhook fixtures + sign verification (md5(base64(json)+key)) added to the test harness
 2024-12-08 18:24:59 INFO  invoice paid: order_id=ORD-2412-0889 payment_status=paid is_final=true merchant_amount=41.13 (single delivery, no duplicates)
 2024-12-10 11:26:03 INFO  service restart v0.3.0: ledger reconciliation job enabled (replay vs expected ledger)
+2025-03-12 09:44:57 INFO  invoice failed: order_id=ORD-2503-1204 payment_status=fail is_final=true txid absent (chain transaction dropped)
+2025-03-14 19:45:10 INFO  freeze: project retired, dataset exported to fixtures/, staging stand left read-only
+2025-03-20 15:52:41 INFO  service restart v0.4.0: fulfilment idempotency key moved from event_id to order level

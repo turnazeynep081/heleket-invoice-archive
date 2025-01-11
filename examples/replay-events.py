@@ -92,6 +92,7 @@ def main() -> int:
     print("[2] Replay of webhook deliveries")
     seen_event_ids: set[str] = set()
     fulfilled_orders: dict[str, dict] = {}
+    paid_deliveries_per_order: dict[str, int] = {}
     ledger: list[dict] = []
 
     for delivery in deliveries:
@@ -100,6 +101,9 @@ def main() -> int:
         status = payload["payment_status"]
         is_final = bool(payload["is_final"])
         event_id = delivery["event_id"]
+
+        if payload["payment_status"] == FINAL_PAID_STATUS and is_final:
+            paid_deliveries_per_order[order_id] = paid_deliveries_per_order.get(order_id, 0) + 1
 
         reason = None
         if event_id in seen_event_ids:
@@ -142,7 +146,16 @@ def main() -> int:
     print()
 
     # ------------------------------------------------------------------
-    # 4. Reconciliation against the recorded invoice list and ledger.csv
+    # 4. Naive handler comparison (why order-level idempotency matters)
+    # ------------------------------------------------------------------
+    print("[4] Naive handler comparison")
+    for order_id, count in sorted(paid_deliveries_per_order.items()):
+        print(f"    final '{FINAL_PAID_STATUS}' deliveries for {order_id}: {count} "
+              f"(event-id-only dedupe would fulfil {count}x, order-level dedupe: 1x)")
+    print()
+
+    # ------------------------------------------------------------------
+    # 5. Reconciliation against the recorded invoice list and ledger.csv
     # ------------------------------------------------------------------
     print("[5] Reconciliation")
     by_order = {inv["order_id"]: inv for inv in invoices}

@@ -29,7 +29,7 @@ Every event is signed: `sign = md5(base64(json_body) + api_key)`, where
 re-verifies all signatures with the published signing key
 (`DEMO_API_KEY` in `examples/replay-events.py`); the fixtures carry
 signatures computed over their payloads, which is why the script ends
-with `ok 7/7`.
+with `ok 9/9`.
 
 ## Processing rules encoded in the replay
 
@@ -49,9 +49,10 @@ with `ok 7/7`.
 {"event_id": "whe-2411-0317-c3", "delivered_at": "2024-11-17T10:06:47Z", "sign": "13521851a64e39f09b6404eae0c5f3ab", "payload": {"type": "payment", "event_id": "whe-2411-0317-c3", "invoice_id": "1f3a7c2e-8b4d-4e6f-9a01-2c3d4e5f6a70", "order_id": "ORD-2411-0317", "amount": "15.00", "merchant_amount": "14.55", "currency": "USDT", "network": "TRON", "payment_status": "paid", "is_final": true, "txid": "5a3f9c2e71b8d406fa915c3e2b7d08449f61c2ae3d7b50819c4e6f2a13b7d950", "updated_at": "2024-11-17T10:06:47Z"}}
 ```
 
-Seven events across two orders: a normal progression
+Nine events across four orders: a normal progression
 (`process` -> `check` -> `paid`), a resend of the same `event_id`, a
-concurrent duplicate with a fresh `event_id`, and a clean single-event
-order. `event_id` values are simulator identifiers, not provider event ids.
+concurrent duplicate with a fresh `event_id`, a clean single-event
+order, and a final `fail` with `txid` absent. `event_id` values are
+simulator identifiers, not provider event ids.
 
 See [invoice-flow.md](invoice-flow.md) for the status semantics.
