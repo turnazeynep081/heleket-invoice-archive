@@ -1,0 +1,143 @@
+# Payout reconciliation
+
+How the merchant's finance side reconciled Heleket merchant payouts
+against the local journal at closing time, and what the recorded dataset
+in `payouts/` preserves of that routine. Terms follow the public payout
+documentation as read at doc.heleket.hk during the project (payout,
+payout-statuses pages). This repository is an independent record of an
+integration; nothing here is an official statement by Heleket.
+
+## The payout dataset
+
+While the invoice side of the project is recorded in `fixtures/`, the
+merchant payout side lives in `payouts/`. The two `ledger.csv` files are
+different things:
+
+| File | What it is |
+| --- | --- |
+| `payouts/payout-list.json` | the merchant payout history as the `payout/list` export returned it |
+| `payouts/webhook-deliveries.ndjson` | payout notifications, including a duplicate delivery with a fresh `event_id` and non-final statuses |
+| `payouts/ledger.csv` | the local journal the finance side kept, **as-is, with its mistakes** |
+| `fixtures/ledger.csv` | (invoice side) the expected fulfilment ledger the replay must reproduce |
+
+Fields the payout side relies on:
+
+| Field | Meaning in this record |
+| --- | --- |
+| `order_id` | merchant-side reference of the payout request; the reconciliation anchor |
+| `amount` | requested payout amount, e.g. `210.00` `USDT` |
+| `merchant_amount` | the amount debited from the merchant balance **net of commission** |
+| `status` | lifecycle status of the payout (see below) |
+| `is_final` | whether the payout process has finished; finality is not the same as success |
+| `txid` | on-chain transaction id; absent for internal P2P payouts and for failures |
+| `wallet` | destination address (the public pages vary between `address`/`wallet`; the dataset uses `wallet`) |
+
+Statuses documented for the payout side: `process`, `check`, `paid`,
+`fail`, `cancel`, `system_fail`. No full transition graph is claimed —
+only the properties the finance routine relied on.
+
+## Rule 1: the reconciliation key is `order_id`
+
+One payout request = one `order_id`. Repeating an `order_id` in merchant
+payouts returns the existing payout instead of creating a second one, so
+the number of payouts equals the number of distinct `order_id` values,
+not the number of journal rows or notifications. A retried delivery
+carries a fresh `event_id` but is not a second payout; dedupe happens at
+the order level, exactly like on the invoice side
+(see [webhook-events.md](webhook-events.md)). In the recorded dataset
+`PO-2412-1156` received two final `paid` deliveries with different
+`event_id` values, and the journal — keyed by hand — kept two rows for
+it. That is a bookkeeping duplicate, not a double payment.
+
+When pulling the history for a period, the public list endpoint filters
+by `date_from`/`date_to` and pages with a cursor; the pages are stitched
+first and deduplicated by `order_id` before comparing anything.
+
+## Rule 2: `is_final: false` keeps the row open
+
+A payout is closed only with `is_final: true`:
+
+- `paid` + `is_final: true` — closed **with** payout;
+- `fail` / `cancel` / `system_fail` + `is_final: true` — closed **without**
+  payout;
+- `process` / `check` (and a `system_fail` that has not settled) — the
+  row stays open, whatever the panel view suggested.
+
+A failure is not necessarily final: `PO-2503-1129` sits in
+`system_fail` with `is_final: false` in the dataset. Booking a row as
+"paid" while the history still shows `is_final: false` is the second
+discrepancy class the journal contains (`PO-2502-0611`,
+`PO-2502-0612`, `PO-2503-0190`).
+
+## Rule 3: `txid` by itself proves nothing
+
+`txid` is absent for internal P2P payouts and for non-successful
+outcomes, so an empty `txid` field proves neither failure nor success.
+A missing `txid` on an open row is expected — it has simply not been
+assigned yet. Proof of a debit is the combination `status=paid` +
+`is_final=true` + a `merchant_amount` that matches the statement, not
+the presence of a hash. `PO-2501-0218` closed as `fail` with no `txid`
+at all is a normal, correctly closed row.
+
+## Rule 4: `merchant_amount` is the debit net of fee
+
+On the payout side `merchant_amount` is what left the merchant balance,
+already reduced by the commission. It is a different quantity from the
+same-named field on the invoice side, where it is the amount credited
+after commission. A journal row booked at the requested amount will
+therefore be higher than the provider debit by exactly the fee — that is
+the third discrepancy class in the dataset: `PO-2411-0837` was requested
+at `210.00` and debited at `205.80` (`4.20` commission). The difference
+is expected; an amount that matches neither the debit nor the request is
+not.
+
+## What the example script checks
+
+```bash
+python examples/reconcile-payouts.py
+```
+
+The script (standard library only, offline) verifies the delivery
+signatures, dedupes deliveries at the order level, classifies the
+provider history and compares it with `payouts/ledger.csv` keyed by
+`order_id`. Its `PASS` does not mean "no differences" — the journal was
+kept with its mistakes on purpose. It means every difference was
+found and mapped to one of the documented rules above; anything
+unexplained (a journal row without a payout, a payout missing from the
+journal, a mismatch that is not the fee, an invalid signature) ends the
+run with `FAIL`. Expected ending on the recorded dataset:
+
+```text
+[5] Findings and verdict
+    1. PO-2411-0837  journal booked 210.00 at the requested amount, provider debited 205.80 net of fee (4.20 commission)
+       -> explained: merchant_amount is the debited amount net of commission
+    2. PO-2412-1156  journal keeps 2 rows for one order_id
+       -> explained: repeated notification with a fresh event_id; a repeated order_id returns the existing payout, not a second one
+    3. PO-2502-0611  journal closed the row as paid, provider still shows status=process is_final=false, txid absent
+       -> explained: is_final=false keeps the row open until the final delivery
+    4. PO-2502-0612  journal closed the row as paid, provider still shows status=check is_final=false, txid absent
+       -> explained: is_final=false keeps the row open until the final delivery
+    5. PO-2503-0190  journal closed the row as paid, provider still shows status=process is_final=false, txid absent
+       -> explained: is_final=false keeps the row open until the final delivery
+    5 findings, 5 explained, 0 unexplained
+
+Result: PASS
+```
+
+## Simulator assumptions
+
+These choices are specific to the recorded payout dataset in `payouts/`:
+
+1. The journal rows are kept exactly as the finance side left them,
+   including the duplicate booking and the prematurely closed rows —
+   the discrepancies are the point of the example.
+2. Payout `order_id` values use their own `PO-` namespace, separate from
+   the invoice `ORD-` namespace; the only cross-reference is the note on
+   `PO-2412-1156`, which was funded from the settled invoice
+   `ORD-2412-0889`.
+3. Amounts, uuids, txids, wallet addresses and dates are synthetic.
+   They are consistent with each other and with the contract above, but
+   they are not real transactions of anyone.
+
+See also [invoice-flow.md](invoice-flow.md) for the payment-side field
+semantics and [../SCOPE.md](../SCOPE.md) for the status of this project.

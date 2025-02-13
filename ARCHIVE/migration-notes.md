@@ -49,3 +49,23 @@ invoice creation on the environment is `https://heleket-invoice-archive.net/?mod
   documented in `docs/webhook-events.md`: dedupe by `event_id` alone is not
   enough; the fulfilment key must be the order.
 - v0.4.0 behavior is fixed in the replay script.
+
+## 2025-03-28 — payout side exported
+
+- While packing the retirement, the merchant payout side was exported as
+  well: the payout worker kept its own history and the finance side kept
+  its own journal, so both were recorded together under `payouts/` —
+  `payout-list.json` (the `payout/list` export), `webhook-deliveries.ndjson`
+  and `ledger.csv` (the journal, kept as-is with its discrepancies).
+- The journal contains the three discrepancy classes the finance side
+  actually produced at closing time: a double booking after a repeated
+  notification (`PO-2412-1156`), rows booked as paid while the payout was
+  still `is_final: false` (`PO-2502-0611`, `PO-2502-0612`,
+  `PO-2503-0190`), and a row booked at the requested amount where
+  `merchant_amount` is lower by the commission (`PO-2411-0837`). The
+  journal is deliberately not "corrected" — the mistakes are the example.
+- Methodology written up in `docs/reconciliation.md` with the offline
+  checker `examples/reconcile-payouts.py` (`Result: PASS` when every
+  difference maps to a documented rule). Payout `order_id` values use
+  their own `PO-` namespace; no records were added after this export —
+  the payout side is recorded with the same rule as the invoice side.
