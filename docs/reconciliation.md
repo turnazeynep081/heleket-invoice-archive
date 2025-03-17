@@ -1,7 +1,7 @@
 # Payout reconciliation
 
 How the merchant's finance side reconciled Heleket merchant payouts
-against the local journal at closing time, and what the recorded dataset
+against the local journal at closing time, and what the exported data
 in `payouts/` preserves of that routine. Terms follow the public payout
 documentation as read at doc.heleket.hk during the project (payout,
 payout-statuses pages). This repository is an independent record of an
@@ -36,7 +36,7 @@ Statuses documented for the payout side: `process`, `check`, `paid`,
 `fail`, `cancel`, `system_fail`. No full transition graph is claimed —
 only the properties the finance routine relied on.
 
-## Rule 1: the reconciliation key is `order_id`
+## The reconciliation key is `order_id`
 
 One payout request = one `order_id`. Repeating an `order_id` in merchant
 payouts returns the existing payout instead of creating a second one, so
@@ -44,7 +44,7 @@ the number of payouts equals the number of distinct `order_id` values,
 not the number of journal rows or notifications. A retried delivery
 carries a fresh `event_id` but is not a second payout; dedupe happens at
 the order level, exactly like on the invoice side
-(see [webhook-events.md](webhook-events.md)). In the recorded dataset
+(see [webhook-events.md](webhook-events.md)). In the dataset
 `PO-2412-1156` received two final `paid` deliveries with different
 `event_id` values, and the journal — keyed by hand — kept two rows for
 it. That is a bookkeeping duplicate, not a double payment.
@@ -53,7 +53,7 @@ When pulling the history for a period, the public list endpoint filters
 by `date_from`/`date_to` and pages with a cursor; the pages are stitched
 first and deduplicated by `order_id` before comparing anything.
 
-## Rule 2: `is_final: false` keeps the row open
+## `is_final: false` keeps the row open
 
 A payout is closed only with `is_final: true`:
 
@@ -69,7 +69,7 @@ A failure is not necessarily final: `PO-2503-1129` sits in
 discrepancy class the journal contains (`PO-2502-0611`,
 `PO-2502-0612`, `PO-2503-0190`).
 
-## Rule 3: `txid` by itself proves nothing
+## `txid` by itself proves nothing
 
 `txid` is absent for internal P2P payouts and for non-successful
 outcomes, so an empty `txid` field proves neither failure nor success.
@@ -79,7 +79,7 @@ assigned yet. Proof of a debit is the combination `status=paid` +
 the presence of a hash. `PO-2501-0218` closed as `fail` with no `txid`
 at all is a normal, correctly closed row.
 
-## Rule 4: `merchant_amount` is the debit net of fee
+## `merchant_amount` is the debit net of fee
 
 On the payout side `merchant_amount` is what left the merchant balance,
 already reduced by the commission. It is a different quantity from the
@@ -91,7 +91,7 @@ at `210.00` and debited at `205.80` (`4.20` commission). The difference
 is expected; an amount that matches neither the debit nor the request is
 not.
 
-## What the example script checks
+## What the script checks
 
 ```bash
 python examples/reconcile-payouts.py
@@ -105,10 +105,10 @@ kept with its mistakes on purpose. It means every difference was
 found and mapped to one of the documented rules above; anything
 unexplained (a journal row without a payout, a payout missing from the
 journal, a mismatch that is not the fee, an invalid signature) ends the
-run with `FAIL`. Expected ending on the recorded dataset:
+run with `FAIL`. Expected ending on the exported data:
 
 ```text
-[5] Findings and verdict
+Findings
     1. PO-2411-0837  journal booked 210.00 at the requested amount, provider debited 205.80 net of fee (4.20 commission)
        -> explained: merchant_amount is the debited amount net of commission
     2. PO-2412-1156  journal keeps 2 rows for one order_id
@@ -124,17 +124,16 @@ run with `FAIL`. Expected ending on the recorded dataset:
 Result: PASS
 ```
 
-## Simulator assumptions
+## Dataset assumptions
 
-These choices are specific to the recorded payout dataset in `payouts/`:
+These choices are specific to the exported payout dataset in `payouts/`:
 
 1. The journal rows are kept exactly as the finance side left them,
    including the duplicate booking and the prematurely closed rows —
-   the discrepancies are the point of the example.
+   the journal is exported exactly as it was kept.
 2. Payout `order_id` values use their own `PO-` namespace, separate from
-   the invoice `ORD-` namespace; the only cross-reference is the note on
-   `PO-2412-1156`, which was funded from the settled invoice
-   `ORD-2412-0889`.
+   the invoice `ORD-` namespace; `PO-2412-1156` was funded from the
+   settled invoice `ORD-2412-0889` on the same day.
 3. Amounts, uuids, txids, wallet addresses and dates are synthetic.
    They are consistent with each other and with the contract above, but
    they are not real transactions of anyone.

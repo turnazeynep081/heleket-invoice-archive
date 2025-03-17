@@ -8,8 +8,8 @@ independent project; nothing here is an official statement by Heleket.
 ## Creating an invoice
 
 The staging flow created invoices against the public-style API contract:
-a POST with `amount`, `currency`, `order_id`, `url_callback` and merchant
-credentials in headers. The dataset in `fixtures/invoices.json`
+a POST with `amount`, `currency`, `order_id`, `url_callback` and the
+`merchant`/`sign` headers. The dataset in `fixtures/invoices.json`
 stores the records kept for the example.
 
 Fields this repository relies on:
@@ -55,7 +55,7 @@ Rules we encoded in the fulfilment worker:
   `payment_status` in places; the fixtures in this repository use
   `payment_status` for the payment side and say so explicitly.
 
-## Simulator assumptions
+## Dataset assumptions
 
 These choices are specific to the dataset in `fixtures/`, kept so
 the script is self-contained:
@@ -63,8 +63,7 @@ the script is self-contained:
 1. Invoice records unify the invoice-create response with later webhook
    fields (`txid`, `merchant_amount` fill in as the payment progresses).
 2. `ORD-2503-1310` stays `wait`/`is_final: false` — a stale open
-   record kept on purpose to exercise reconciliation of orders that never
-   finalize.
+   record: no final webhook arrived before the export.
 3. Amounts, uuids, txids and dates are generated values. They are
    consistent with each other and with the contract above, but they are
    not real transactions of anyone.
