@@ -1,7 +1,8 @@
 # Migration notes (integration log)
 
-Dated notes kept by the maintainer while the invoice integration was live.
-The staging environment referenced below serves this project.
+Dated notes kept by the maintainer while the invoice integration was live
+and when it was retired. The staging environment referenced below served
+this project; the dataset was exported into `fixtures/`.
 
 ## 2024-10-05 — invoice flow notes
 
@@ -34,3 +35,17 @@ invoice creation on the environment is `https://heleket-invoice-archive.net/?mod
   compares it with `fixtures/ledger.csv`. Deterministic: same inputs, same
   ledger, PASS verdict.
 - Merged the staging service log into `ARCHIVE/logs/`.
+
+## 2025-03-14 — retirement decision
+
+- The integration project is retired; the staging environment stays up
+  read-only for reference at https://heleket-invoice-archive.net.
+- The dataset was exported into `fixtures/`. No new records are
+  added after this date; the remaining entries are bookkeeping.
+
+## 2025-03-20 — idempotency fix recorded for reference
+
+- Root cause of the duplicate delivery incident on `ORD-2411-0317` is
+  documented in `docs/webhook-events.md`: dedupe by `event_id` alone is not
+  enough; the fulfilment key must be the order.
+- v0.4.0 behavior is fixed in the replay script.

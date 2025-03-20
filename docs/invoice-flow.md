@@ -54,3 +54,20 @@ Rules we encoded in the fulfilment worker:
 - The API responses and webhooks distinguish `status` and
   `payment_status` in places; the fixtures in this repository use
   `payment_status` for the payment side and say so explicitly.
+
+## Simulator assumptions
+
+These choices are specific to the dataset in `fixtures/`, kept so
+the script is self-contained:
+
+1. Invoice records unify the invoice-create response with later webhook
+   fields (`txid`, `merchant_amount` fill in as the payment progresses).
+2. `ORD-2503-1310` stays `wait`/`is_final: false` — a stale open
+   record kept on purpose to exercise reconciliation of orders that never
+   finalize.
+3. Amounts, uuids, txids and dates are generated values. They are
+   consistent with each other and with the contract above, but they are
+   not real transactions of anyone.
+
+See also [webhook-events.md](webhook-events.md) and
+[../SCOPE.md](../SCOPE.md).

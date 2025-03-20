@@ -1,0 +1,8 @@
+{"ts":"2025-03-12T09:28:15Z","level":"INFO","event":"invoice.created","order_id":"ORD-2503-1204","invoice_id":"9c4f1b72-3e60-4d28-95fa-4c7e1b8d20f3","amount":"128.00","currency":"USDT","base":"https://heleket-invoice-archive.net"}
+{"ts":"2025-03-12T09:31:20Z","level":"INFO","event":"webhook.delivered","order_id":"ORD-2503-1204","event_id":"whe-2503-1204-a1","payment_status":"process","is_final":false}
+{"ts":"2025-03-12T09:44:57Z","level":"INFO","event":"webhook.delivered","order_id":"ORD-2503-1204","event_id":"whe-2503-1204-f9","payment_status":"fail","is_final":true,"txid_present":false,"note":"chain transaction dropped; fail is final, txid absent"}
+{"ts":"2025-03-12T09:44:57Z","level":"INFO","event":"fulfilment.skipped","order_id":"ORD-2503-1204","reason":"final fail"}
+{"ts":"2025-03-14T16:40:00Z","level":"INFO","event":"invoice.created","order_id":"ORD-2503-1310","invoice_id":"2d8a5e93-7f14-4b60-a2c9-8e3f5a1d7b42","amount":"9.99","currency":"USDT","base":"https://heleket-invoice-archive.net"}
+{"ts":"2025-03-14T19:40:00Z","level":"INFO","event":"invoice.expired_unpaid","order_id":"ORD-2503-1310","note":"no final webhook ever arrived; record kept open in the recorded dataset"}
+{"ts":"2025-03-14T19:45:10Z","level":"INFO","event":"environment.retired","note":"project retired; staging environment stays up read-only at https://heleket-invoice-archive.net"}
+{"ts":"2025-03-14T19:46:02Z","level":"INFO","event":"dataset.export","target":"fixtures/","invoices":4,"webhook_events":9,"ledger_rows":2}

@@ -28,5 +28,35 @@
     "expired_at": "2024-12-08T21:19:03Z",
     "paid_at": "2024-12-08T18:24:59Z",
     "note": "subscription renewal, single clean delivery"
+  },
+  {
+    "uuid": "9c4f1b72-3e60-4d28-95fa-4c7e1b8d20f3",
+    "order_id": "ORD-2503-1204",
+    "amount": "128.00",
+    "merchant_amount": "0.00",
+    "currency": "USDT",
+    "network": "TRON",
+    "payment_status": "fail",
+    "is_final": true,
+    "txid": null,
+    "created_at": "2025-03-12T09:28:15Z",
+    "expired_at": "2025-03-12T12:28:15Z",
+    "paid_at": null,
+    "note": "chain transaction dropped, fail is final here, txid is absent (simulator assumption)"
+  },
+  {
+    "uuid": "2d8a5e93-7f14-4b60-a2c9-8e3f5a1d7b42",
+    "order_id": "ORD-2503-1310",
+    "amount": "9.99",
+    "merchant_amount": "0.00",
+    "currency": "USDT",
+    "network": "TRON",
+    "payment_status": "wait",
+    "is_final": false,
+    "txid": null,
+    "created_at": "2025-03-14T16:40:00Z",
+    "expired_at": "2025-03-14T19:40:00Z",
+    "paid_at": null,
+    "note": "stale open record kept on purpose: no final webhook ever arrived"
   }
 ]
