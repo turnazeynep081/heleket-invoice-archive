@@ -27,9 +27,30 @@ during the project.
 Every event is signed: `sign = md5(base64(json_body) + api_key)`, where
 `json_body` is the compactly serialized JSON payload. The script
 re-verifies all signatures with the published signing key
-(`DEMO_API_KEY` in `examples/replay-events.py`); the fixtures carry
+(`SIGNING_KEY` in `examples/replay-events.py`); the fixtures carry
 signatures computed over their payloads, which is why the script ends
 with `ok 9/9`.
+
+## Idempotency (the bug this repository documents)
+
+The 2024 worker deduplicated by `event_id` only. That survives a plain
+resend of the same event, but a second event with the same final state
+and a fresh `event_id` (timeout race on the provider side) still passed
+the dedupe and the digital item was delivered twice. In version 0.4.0 the
+fulfilment key was moved to the order level: fulfil only on the first
+`payment_status == "paid"` with `is_final == true` per `order_id`, ignore
+later deliveries of that state regardless of their `event_id`.
+
+In the dataset, `ORD-2411-0317` receives three final `paid`
+events (resend + concurrent duplicate). The script shows exactly this:
+
+- event-id-only dedupe would fulfil 3x;
+- order-level dedupe fulfils 1x and skips the rest;
+- the produced ledger matches the expected ledger
+  (`fixtures/ledger.csv`), including the crash-recovery property: processing
+  the whole dataset from scratch always reconstructs the same ledger, so
+  losing the in-memory state after a crash is safe as long as the source
+  events are kept.
 
 ## Processing rules encoded in the replay
 
@@ -49,10 +70,10 @@ with `ok 9/9`.
 {"event_id": "whe-2411-0317-c3", "delivered_at": "2024-11-17T10:06:47Z", "sign": "13521851a64e39f09b6404eae0c5f3ab", "payload": {"type": "payment", "event_id": "whe-2411-0317-c3", "invoice_id": "1f3a7c2e-8b4d-4e6f-9a01-2c3d4e5f6a70", "order_id": "ORD-2411-0317", "amount": "15.00", "merchant_amount": "14.55", "currency": "USDT", "network": "TRON", "payment_status": "paid", "is_final": true, "txid": "5a3f9c2e71b8d406fa915c3e2b7d08449f61c2ae3d7b50819c4e6f2a13b7d950", "updated_at": "2024-11-17T10:06:47Z"}}
 ```
 
-Nine events across four orders: a normal progression
-(`process` -> `check` -> `paid`), a resend of the same `event_id`, a
-concurrent duplicate with a fresh `event_id`, a clean single-event
-order, and a final `fail` with `txid` absent. `event_id` values are
-simulator identifiers, not provider event ids.
+Nine events across four orders, including a resend of the same
+`event_id` and a concurrent duplicate with a fresh `event_id` on
+`ORD-2411-0317`. `event_id` values are
+synthetic identifiers, not provider event ids.
 
-See [invoice-flow.md](invoice-flow.md) for the status semantics.
+See [invoice-flow.md](invoice-flow.md) for the status semantics and
+[../SCOPE.md](../SCOPE.md) for the status of this repository.

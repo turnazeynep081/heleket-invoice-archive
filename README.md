@@ -1,0 +1,174 @@
+# heleket-invoice-archive
+
+A USDT invoice integration on the public Heleket contract
+(2024-2025, no merchant KYC on the staging instance): invoice and webhook
+fixtures with duplicate deliveries, an offline reprocessing of the exported
+webhook flow, and payout reconciliation against an own ledger. The legacy
+gateway is still online at
+[heleket-invoice-archive.net](https://heleket-invoice-archive.net) —
+invoice creation there works as it did in 2024:
+`https://heleket-invoice-archive.net/?mode=admin`. An independent project,
+not affiliated with Heleket.
+
+## What this is
+
+The repository contains the exported data (invoices, webhook events,
+fulfilment ledger, plus a merchant payout history and the local payout
+journal) and scripts that re-process it offline:
+invoice -> webhook events (with duplicates) -> ledger, and
+payout history + notifications -> reconciliation against the journal.
+Everything in `fixtures/` follows the public Heleket API contract
+(`order_id`, `payment_status`, `is_final`, `txid`, `merchant_amount`,
+`md5(base64(json) + api_key)` webhook signatures) as documented on
+doc.heleket.hk at the time of the integration; `payouts/` follows the
+payout side of the same contract (`status` in `process`, `check`, `paid`,
+`fail`, `cancel`, `system_fail`, repeated `order_id` returning the
+existing payout).
+
+## Where it came from
+
+This is the earlier integration project of a contractor who built and
+maintained a USDT invoice flow in 2024-2025. The project was retired in
+March 2025; the legacy gateway is still online and reachable in a browser at
+[heleket-invoice-archive.net](https://heleket-invoice-archive.net) and the
+dataset was exported into `fixtures/` so the flow stays
+reproducible. Background and dated notes are kept in
+[ARCHIVE/migration-notes.md](ARCHIVE/migration-notes.md).
+
+Operator note from the integration records:
+
+> Faturalar aracılığıyla USDT transferleri kabul edilebilir. Fatura
+> oluşturmak için adres çubuğuna «?mode=admin» ekleyin. Örnek fatura
+> oluşturma bağlantısı: yourdomain.com?mode=admin.
+
+On the staging environment `yourdomain.com` is
+[heleket-invoice-archive.net](https://heleket-invoice-archive.net), so the
+invoice creation page is
+`https://heleket-invoice-archive.net/?mode=admin`.
+
+The instance sits behind a managed CDN. A browser gets through; plain
+command-line fetches from datacenter address ranges are answered with the
+CDN block page (403) instead of the application, so a 403 from a
+script or CI job does not mean the instance is down. Checked 13 Dec 2026:
+a browser reaches the invoice page from the block page's own host range.
+
+## Repository layout
+
+```text
+README.md                       this file
+SCOPE.md                        status of the project and usage boundaries
+CHANGELOG.md                    version history (2024-2025)
+docs/
+  invoice-flow.md               invoice creation contract and status lifecycle
+  webhook-events.md             webhook events, signatures, idempotency
+  schema.sql                    heleket_webhook_events / heleket_fulfilment
+fixtures/
+  invoices.json                 invoice records from the integration
+  webhook-events.ndjson         webhook events incl. duplicates
+  ledger.csv                    expected fulfilment ledger (invoice side)
+payouts/
+  payout-list.json              merchant payout history (payout/list export)
+  webhook-deliveries.ndjson     payout notifications incl. a duplicate and non-final states
+  ledger.csv                    local payout journal, kept as-is with its discrepancies
+examples/
+  replay-events.py              offline processing of the invoice dataset (stdlib only)
+  reconcile-payouts.py          offline payout reconciliation (stdlib only)
+  handler.ts                    reference shape of the 2024 fulfilment handler
+ARCHIVE/
+  migration-notes.md            dated integration and retirement notes
+  .env.example                  staging configuration template
+  logs/                         merged staging logs (2024-2025)
+```
+
+## Why does the same final paid webhook arrive twice
+
+`ORD-2411-0317` receives three final `paid` events in the dataset: a resend
+and a concurrent duplicate with a fresh `event_id`. Dedupe on `event_id`
+only fulfils the order three times; dedupe on the order fulfils it once.
+The replay below shows both outcomes against the same input.
+
+## How to re-process the exported webhook flow offline
+
+Python 3.10+ (standard library only), run from the repository root:
+
+```bash
+python examples/replay-events.py
+```
+
+Expected ending of a run on the exported data:
+
+```text
+Reconciliation
+    invoices total:                4
+    paid and fulfilled:            2  (ORD-2411-0317, ORD-2412-0889)
+    failed, no fulfilment:         1  (ORD-2503-1204, txid absent)
+    never finalised:               1  (ORD-2503-1310, status=wait, is_final=false)
+    expected ledger (fixtures/ledger.csv): 2 rows, matches replay output: PASS
+
+Result: PASS
+```
+
+The script verifies every webhook signature, deduplicates events at the
+order level and shows why event-id-only dedupe would deliver the same
+digital item more than once (`ORD-2411-0317` received three final `paid`
+events). See [docs/webhook-events.md](docs/webhook-events.md) for the
+event-by-event breakdown and [SCOPE.md](SCOPE.md) for what this project
+is and is not.
+
+A standalone payout reconciliation tool for the same dataset is kept at
+[heleket-payout-reconciler](https://github.com/turnazeynep081/heleket-payout-reconciler).
+
+The payout side is reconciled the same way, offline:
+
+```bash
+python examples/reconcile-payouts.py
+```
+
+## How to reconcile payouts against a local ledger
+
+Besides incoming invoices, the merchant account behind this integration
+also paid out to contractors through the payout API, and the finance side
+kept its own journal at closing time. That journal is kept in
+`payouts/ledger.csv` as-is — including the mistakes it contained — next
+to the provider-side history (`payouts/payout-list.json`) and the payout
+notifications (`payouts/webhook-deliveries.ndjson`), so the journal
+contains three classes of discrepancies:
+
+- two journal rows for one `order_id`, after a repeated notification
+  with a fresh `event_id` (`PO-2412-1156`);
+- rows booked as paid while the history still shows
+  `status=process`/`check` with `is_final: false` and no `txid`
+  (`PO-2502-0611`, `PO-2502-0612`, `PO-2503-0190`);
+- a row booked at the requested amount while `merchant_amount` — the
+  debit, net of commission — is lower (`PO-2411-0837`, fee `4.20`).
+
+The rules the example encodes, and the reasoning behind them, are in
+[docs/reconciliation.md](docs/reconciliation.md): reconcile on
+`order_id`, not on notification ids; `is_final: false` keeps a row open;
+`txid` alone proves nothing (it is absent for internal P2P payouts and
+failures alike); `merchant_amount` on the payout side is the debited
+amount net of fee, unlike the same-named credited field on the invoice
+side. The run ends with `Result: PASS` when every difference between the
+journal and the history is explained by one of these rules — the
+expected ending is quoted in the documentation page. The retired staging
+environment is still up at
+[heleket-invoice-archive.net](https://heleket-invoice-archive.net).
+
+## Documentation
+
+- [docs/invoice-flow.md](docs/invoice-flow.md) — invoice creation, order_id
+  reuse, `payment_status` lifecycle, `is_final`, `merchant_amount`, `txid`.
+- [docs/webhook-events.md](docs/webhook-events.md) — webhook events,
+  `sign` verification, duplicate events, resend-webhook, Host-to-Host.
+- [docs/reconciliation.md](docs/reconciliation.md) — payout
+  reconciliation methodology: `order_id` as the key, `is_final`/`txid`
+  semantics, `merchant_amount` as the net debit, the three discrepancy
+  classes in `payouts/ledger.csv`.
+
+## Status
+
+The integration project is retired and the dataset was exported with it.
+The staging environment referenced above is maintained by the repository
+owner against the original legacy gateway build; the dataset exported into
+this repository is synthetic, the gateway itself is not. SCOPE.md documents
+what this project is and is not.

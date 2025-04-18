@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline processing of recorded Heleket invoice webhook fixtures.
+"""Offline processing of the exported Heleket invoice webhook fixtures.
 
 Reads the dataset in ``fixtures/`` and re-processes the flow that the old
 staging environment produced between 2024 and 2025:
@@ -8,7 +8,8 @@ staging environment produced between 2024 and 2025:
 
 The script uses only the standard library and touches nothing outside the
 repository: it does not call the Heleket API and does not write any file.
-A run is deterministic and ends with ``Result: PASS`` on this dataset.
+A run is deterministic and ends with ``Result: PASS`` on this dataset
+(see SCOPE.md for the status of this project).
 
 Usage:
     python examples/replay-events.py
@@ -28,7 +29,7 @@ FIXTURES = REPO_ROOT / "fixtures"
 
 # Signing key for the fixtures only. It is published together
 # with the dataset on purpose and is not a production secret.
-DEMO_API_KEY = "b41d8f6c2a97e3501d4f8c6b3e09a752"
+SIGNING_KEY = "b41d8f6c2a97e3501d4f8c6b3e09a752"
 
 FINAL_PAID_STATUS = "paid"
 
@@ -41,7 +42,7 @@ def canonical_json(payload: dict) -> str:
 def expected_sign(payload: dict) -> str:
     """Heleket-style webhook signature: md5(base64(json) + api_key)."""
     encoded = base64.b64encode(canonical_json(payload).encode("utf-8")).decode("ascii")
-    return hashlib.md5((encoded + DEMO_API_KEY).encode("utf-8")).hexdigest()
+    return hashlib.md5((encoded + SIGNING_KEY).encode("utf-8")).hexdigest()
 
 
 def load_invoices() -> list[dict]:
@@ -72,10 +73,8 @@ def main() -> int:
     print(f"Input: {len(invoices)} invoices, {len(deliveries)} webhook deliveries")
     print()
 
-    # ------------------------------------------------------------------
-    # 1. Signature verification
-    # ------------------------------------------------------------------
-    print("[1] Webhook signature verification")
+    # verify every delivery signature
+    print("Signature verification")
     bad_signs = 0
     for delivery in deliveries:
         ok = delivery.get("sign") == expected_sign(delivery["payload"])
@@ -83,13 +82,11 @@ def main() -> int:
             bad_signs += 1
             print(f"    FAIL {delivery['event_id']} signature mismatch")
     print(f"    ok {len(deliveries) - bad_signs}/{len(deliveries)} deliveries carry "
-          f"md5(base64(json) + demo key) signatures")
+          f"md5(base64(json) + signing key) signatures")
     print()
 
-    # ------------------------------------------------------------------
-    # 2. Replay: dedupe deliveries, fulfil exactly once per order
-    # ------------------------------------------------------------------
-    print("[2] Replay of webhook deliveries")
+    # process deliveries: dedupe by event_id, fulfil once per order
+    print("Delivery processing")
     seen_event_ids: set[str] = set()
     fulfilled_orders: dict[str, dict] = {}
     paid_deliveries_per_order: dict[str, int] = {}
@@ -128,36 +125,30 @@ def main() -> int:
                 "txid": payload.get("txid"),
                 "merchant_amount": payload.get("merchant_amount"),
                 "currency": payload.get("currency"),
-                "note": "webhook replay",
+                "note": "delivered by webhook",
             })
             print(f"    {order_id}  {state:<26} event {event_id}  -> fulfilled")
         else:
             print(f"    {order_id}  {state:<26} event {event_id}  -> recorded, no fulfilment")
     print()
 
-    # ------------------------------------------------------------------
-    # 3. The ledger that the replay produced
-    # ------------------------------------------------------------------
-    print("[3] Fulfilment ledger produced by the replay")
+    # the ledger produced by the replay
+    print("Fulfilment ledger")
     for row in ledger:
         print(f"    {row['ts']}  {row['order_id']}  {row['action']}  "
               f"txid={fmt(row['txid'])}  merchant_amount={fmt(row['merchant_amount'])} "
               f"{row['currency']}")
     print()
 
-    # ------------------------------------------------------------------
-    # 4. Naive handler comparison (why order-level idempotency matters)
-    # ------------------------------------------------------------------
-    print("[4] Naive handler comparison")
+    # per-order count of final paid deliveries
+    print("Final paid deliveries per order")
     for order_id, count in sorted(paid_deliveries_per_order.items()):
         print(f"    final '{FINAL_PAID_STATUS}' deliveries for {order_id}: {count} "
               f"(event-id-only dedupe would fulfil {count}x, order-level dedupe: 1x)")
     print()
 
-    # ------------------------------------------------------------------
-    # 5. Reconciliation against the recorded invoice list and ledger.csv
-    # ------------------------------------------------------------------
-    print("[5] Reconciliation")
+    # reconcile against the exported invoice list and ledger.csv
+    print("Reconciliation")
     by_order = {inv["order_id"]: inv for inv in invoices}
     mismatch = []
 
