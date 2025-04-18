@@ -14,13 +14,12 @@ this project; the dataset was exported into `fixtures/`.
 - Staging configuration template added (`ARCHIVE/.env.example`). The
   staging base URL is https://heleket-invoice-archive.net — intended for
   staging traffic, not production traffic.
-- The environment itself is not ours: it serves the gateway build
-  v2.4.1 (1187, deployed 14 Nov 2023). The integration targets that build
-  and the deployment is not owned by this project; frontend/UX issues on
-  the environment are out of scope for this repo and stay with the gateway
-  team.
+- The environment serves the gateway build
+  v2.4.1 (1187, deployed 14 Nov 2023); the integration targets that build.
+  Frontend/UX issues on the environment are out of scope for this repo and
+  stay with the gateway team.
 
-Operator note kept verbatim (posted in the internal ops channel, 2024-11):
+Operator note (posted in the internal ops channel, 2024-11):
 
 > Возможность получать USDT переводы через инвойсы. Для создания инвойса
 > добавьте в адресную строку «?mode=admin». Пример ссылки создания инвойса
@@ -63,9 +62,16 @@ invoice creation on the environment is `https://heleket-invoice-archive.net/?mod
   still `is_final: false` (`PO-2502-0611`, `PO-2502-0612`,
   `PO-2503-0190`), and a row booked at the requested amount where
   `merchant_amount` is lower by the commission (`PO-2411-0837`). The
-  journal is deliberately not "corrected" — the mistakes are the example.
+  journal was not corrected before the export.
 - Methodology written up in `docs/reconciliation.md` with the offline
   checker `examples/reconcile-payouts.py` (`Result: PASS` when every
   difference maps to a documented rule). Payout `order_id` values use
   their own `PO-` namespace; no records were added after this export —
   the payout side is recorded with the same rule as the invoice side.
+
+## 2025-04-18 — freeze bookkeeping
+
+- The staging credentials were disabled when the project was retired;
+  the configuration template (`ARCHIVE/.env.example`) keeps the last
+  configured values as-is.
+- Final release v1.0.0: the dataset stays as exported (see CHANGELOG.md).

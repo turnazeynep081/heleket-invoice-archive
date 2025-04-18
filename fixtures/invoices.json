@@ -12,7 +12,7 @@
     "created_at": "2024-11-17T10:02:41Z",
     "expired_at": "2024-11-17T13:02:41Z",
     "paid_at": "2024-11-17T10:06:47Z",
-    "note": "digital licence key order, delivered by the staging fulfilment worker"
+    "note": "licence key order"
   },
   {
     "uuid": "6b2e9d41-0c5f-4a17-8e3b-9d0f2a4c6e81",
@@ -27,7 +27,7 @@
     "created_at": "2024-12-08T18:19:03Z",
     "expired_at": "2024-12-08T21:19:03Z",
     "paid_at": "2024-12-08T18:24:59Z",
-    "note": "subscription renewal, single clean delivery"
+    "note": "subscription renewal"
   },
   {
     "uuid": "9c4f1b72-3e60-4d28-95fa-4c7e1b8d20f3",
@@ -42,7 +42,7 @@
     "created_at": "2025-03-12T09:28:15Z",
     "expired_at": "2025-03-12T12:28:15Z",
     "paid_at": null,
-    "note": "chain transaction dropped, fail is final here, txid is absent (simulator assumption)"
+    "note": "chain transaction dropped"
   },
   {
     "uuid": "2d8a5e93-7f14-4b60-a2c9-8e3f5a1d7b42",
@@ -57,6 +57,6 @@
     "created_at": "2025-03-14T16:40:00Z",
     "expired_at": "2025-03-14T19:40:00Z",
     "paid_at": null,
-    "note": "stale open record kept on purpose: no final webhook ever arrived"
+    "note": "never paid"
   }
 ]

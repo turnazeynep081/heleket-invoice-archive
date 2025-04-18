@@ -1,29 +1,11 @@
 #!/usr/bin/env python3
-"""Offline reconciliation of the merchant payout fixtures.
-
-Reads the dataset in ``payouts/`` and reconciles, in the
-way the old finance routine did it at closing time:
-
-    payout/list export + webhook deliveries  vs  the local payout journal
-
-The journal (``payouts/ledger.csv``) is kept as-is and contains the
-three discrepancy classes the merchant's finance side actually produced:
-
-    1. two journal rows for one ``order_id`` (double booking after a
-       repeated webhook delivery);
-    2. rows booked as ``paid`` while the provider history still shows
-       ``process``/``check`` with ``is_final: false`` and no ``txid``;
-    3. a row booked at the requested amount while ``merchant_amount`` on
-       the provider side is lower (commission already deducted).
+"""Reconciles the payout/list export and webhook deliveries against the
+local journal (``payouts/ledger.csv``), kept as-is.
 
 A run is deterministic and ends with ``Result: PASS`` when every
 difference between the journal and the provider history is explained by
-one of these documented rules. Anything unexplained (a journal row
-without a payout, a payout missing from the journal, a mismatch that is
-not the documented fee, an invalid signature) ends with ``Result: FAIL``.
-
-The script uses only the standard library, touches no external system and
-writes no file (see SCOPE.md for the status of this project).
+a documented rule. The script uses only the standard library, touches no
+external system and writes no file.
 
 Usage:
     python examples/reconcile-payouts.py
@@ -42,15 +24,14 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PAYOUTS = REPO_ROOT / "payouts"
 
-# Published signing key for the recorded fixtures only,
-# never a production secret (same key as examples/replay-events.py).
-DEMO_API_KEY = "b41d8f6c2a97e3501d4f8c6b3e09a752"
+# Signing key of the payout fixtures, published with the dataset.
+SIGNING_KEY = "b41d8f6c2a97e3501d4f8c6b3e09a752"
 
 PAID = "paid"
 # Closed without a payout; a payout may also fail without being final yet.
 NOFUNDS_STATUSES = ("fail", "cancel", "system_fail")
 
-# Finding kinds that the methodology in docs/reconciliation.md documents.
+# finding kinds covered by the documented rules
 EXPLAINED_KINDS = {
     "duplicate_journal_rows",
     "journal_closed_open_payout",
@@ -66,7 +47,7 @@ def canonical_json(payload: dict) -> str:
 def expected_sign(payload: dict) -> str:
     """Heleket-style webhook signature: md5(base64(json) + api_key)."""
     encoded = base64.b64encode(canonical_json(payload).encode("utf-8")).decode("ascii")
-    return hashlib.md5((encoded + DEMO_API_KEY).encode("utf-8")).hexdigest()
+    return hashlib.md5((encoded + SIGNING_KEY).encode("utf-8")).hexdigest()
 
 
 def load_payout_list() -> list[dict]:
@@ -108,23 +89,19 @@ def main() -> int:
           f"{len(journal)} journal rows")
     print()
 
-    # ------------------------------------------------------------------
-    # 1. Signature verification
-    # ------------------------------------------------------------------
-    print("[1] Webhook signature verification")
+    # verify every delivery signature
+    print("Signature verification")
     bad_signs = 0
     for delivery in deliveries:
         if delivery.get("sign") != expected_sign(delivery["payload"]):
             bad_signs += 1
             print(f"    FAIL {delivery['event_id']} signature mismatch")
     print(f"    ok {len(deliveries) - bad_signs}/{len(deliveries)} deliveries carry "
-          f"md5(base64(json) + demo key) signatures")
+          f"md5(base64(json) + signing key) signatures")
     print()
 
-    # ------------------------------------------------------------------
-    # 2. Delivery dedupe: the reconciliation key is order_id, not event_id
-    # ------------------------------------------------------------------
-    print("[2] Delivery dedupe (order level)")
+    # dedupe deliveries at the order level
+    print("Delivery dedupe")
     finalised_orders: set[str] = set()
     deliveries_per_order: dict[str, int] = {}
     duplicates = 0
@@ -147,10 +124,8 @@ def main() -> int:
           f"(a retried delivery is not a second payout)")
     print()
 
-    # ------------------------------------------------------------------
-    # 3. Provider history classification (payout/list)
-    # ------------------------------------------------------------------
-    print("[3] Provider history (payout/list)")
+    # classify the provider history (payout/list)
+    print("Provider history")
     by_order = {p["order_id"]: p for p in payouts}
     closed_paid, closed_nofunds, open_rows = [], [], []
     for payout in payouts:
@@ -172,10 +147,8 @@ def main() -> int:
           f"({open_detail}, txid absent while open)")
     print()
 
-    # ------------------------------------------------------------------
-    # 4. Journal comparison, keyed by order_id (not by row, not by txid)
-    # ------------------------------------------------------------------
-    print("[4] Journal comparison (key: order_id)")
+    # compare the journal with the provider history, keyed by order_id
+    print("Journal comparison")
     journal_by_order: dict[str, list[dict]] = {}
     for row in journal:
         journal_by_order.setdefault(row["order_id"], []).append(row)
@@ -261,10 +234,8 @@ def main() -> int:
             print(f"    {order_id}  provider payout missing in journal")
     print()
 
-    # ------------------------------------------------------------------
-    # 5. Findings and verdict
-    # ------------------------------------------------------------------
-    print("[5] Findings and verdict")
+    # findings and verdict
+    print("Findings")
     if not findings:
         print("    no differences between the journal and the provider history")
     else:
