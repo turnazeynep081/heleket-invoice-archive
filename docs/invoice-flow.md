@@ -2,8 +2,7 @@
 
 Notes from the 2024 integration work, condensed. Terms follow the public
 Heleket documentation as read at doc.heleket.hk during the project
-(creating-invoice, webhook, payout-statuses pages). This repository is an
-independent project; nothing here is an official statement by Heleket.
+(creating-invoice, webhook, payout-statuses pages).
 
 ## Creating an invoice
 
