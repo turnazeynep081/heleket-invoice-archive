@@ -49,7 +49,7 @@ Rules we encoded in the fulfilment worker:
   success nor failure.
 - `merchant_amount` of an incoming payment is the credited amount after
   commission; it is a different quantity from the same-named field on the
-  payout side, where it is the debited amount including commission.
+  payout side, where it is the debited amount net of commission.
 - The API responses and webhooks distinguish `status` and
   `payment_status` in places; the fixtures in this repository use
   `payment_status` for the payment side and say so explicitly.
