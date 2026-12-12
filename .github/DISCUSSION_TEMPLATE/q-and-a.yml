@@ -1,0 +1,43 @@
+name: Q&A — archive dataset
+description: A question about the exported dataset, the webhook signature scheme or the legacy staging instance.
+title: "[Q&A] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The dataset in `fixtures/` is an export from a retired 2024-2025
+        integration. Field names, statuses and the signing scheme follow the
+        public Heleket contract as read at doc.heleket.hk during the project;
+        the values themselves are generated.
+
+        Threads land in the **Q&A** category and can carry one marked answer.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What is unclear, and what have you tried against the dataset or the replay script?
+      placeholder: |
+        Step one: `python examples/replay-events.py`
+        Step two: ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Webhook signature
+        - Duplicate delivery / dedupe
+        - Invoice creation
+        - Status and is_final handling
+        - Payout reconciliation
+        - Dataset contents
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Output or payload
+      description: Script output, event or invoice record, or the request you sent. Redact keys.
+      render: text
