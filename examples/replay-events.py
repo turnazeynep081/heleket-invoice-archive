@@ -20,6 +20,7 @@ from __future__ import annotations
 import base64
 import csv
 import hashlib
+import hmac
 import json
 import sys
 from pathlib import Path
@@ -77,7 +78,7 @@ def main() -> int:
     print("Signature verification")
     bad_signs = 0
     for delivery in deliveries:
-        ok = delivery.get("sign") == expected_sign(delivery["payload"])
+        ok = hmac.compare_digest(delivery.get("sign") or "", expected_sign(delivery["payload"]))
         if not ok:
             bad_signs += 1
             print(f"    FAIL {delivery['event_id']} signature mismatch")
