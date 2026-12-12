@@ -64,6 +64,8 @@ events (resend + concurrent duplicate). The script shows exactly this:
 
 ## The dataset
 
+The staging worker persisted deliveries in a local `heleket_webhook_events` table; `fixtures/webhook-events.ndjson` is the flattened export of it.
+
 `fixtures/webhook-events.ndjson` — one JSON object per line:
 
 ```json
