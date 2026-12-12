@@ -91,6 +91,17 @@ at `210.00` and debited at `205.80` (`4.20` commission). The difference
 is expected; an amount that matches neither the debit nor the request is
 not.
 
+That reading is specific to this dataset, not a universal rule. One
+export row shows the debit lower than the request by an amount that
+matches the journal's own fee figure, and the reconciliation above treats
+that as the commission. Fee schedules differ between merchants, methods
+and periods, and the semantics of `merchant_amount` on other
+integrations (or on the invoice side) do not transfer. Treat
+`merchant_amount < amount` as a signature that needs an explanation — a
+valid debit check against the requested amount — and confirm the actual
+split against the provider's payout documentation and your own statement
+before classifying the difference as commission.
+
 ## What the script checks
 
 ```bash
@@ -109,8 +120,8 @@ run with `FAIL`. Expected ending on the exported data:
 
 ```text
 Findings
-    1. PO-2411-0837  journal booked 210.00 at the requested amount, provider debited 205.80 net of fee (4.20 commission)
-       -> explained: merchant_amount is the debited amount net of commission
+    1. PO-2411-0837  journal booked 210.00 at the requested amount, provider debited 205.80 (4.20 less)
+       -> explained: merchant_amount is the debit in this dataset and the difference matches its commission — a dataset-level reading, not a universal fee rule; confirm the split against your own export's fee schedule
     2. PO-2412-1156  journal keeps 2 rows for one order_id
        -> explained: repeated notification with a fresh event_id; a repeated order_id returns the existing payout, not a second one
     3. PO-2502-0611  journal closed the row as paid, provider still shows status=process is_final=false, txid absent
