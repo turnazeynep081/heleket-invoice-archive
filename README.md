@@ -153,6 +153,13 @@ journal and the history is explained by one of these rules — the
 expected ending is quoted in the documentation page. The retired staging
 environment is still up at
 [heleket-invoice-archive.net](https://heleket-invoice-archive.net).
+A sample of the journal — the discrepancy classes above, cut down to a few
+rows — is kept in a public gist:
+[payouts-ledger-sample.csv](https://gist.github.com/turnazeynep081/7e66acf0f7c73714413f77a9be33781a).
+The complete export (fixtures, payout history, journal and the offline
+scripts) is published as the
+[v1.0.0 release](https://github.com/turnazeynep081/heleket-invoice-archive/releases)
+of this repository.
 
 ## Documentation
 
