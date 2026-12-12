@@ -1,6 +1,6 @@
-# heleket-invoice-archive
+# heleket-invoice-archive — Heleket invoice archive
 
-A USDT invoice integration on the public Heleket contract
+A Heleket-compatible USDT invoice gateway archive on the public Heleket contract
 (2024-2025, no merchant KYC on the staging instance): invoice and webhook
 fixtures with duplicate deliveries, an offline reprocessing of the exported
 webhook flow, and payout reconciliation against an own ledger. The legacy
@@ -30,7 +30,9 @@ existing payout).
 This is the earlier integration project of a contractor who built and
 maintained a USDT invoice flow in 2024-2025. The project was retired in
 March 2025; the legacy gateway is still online and reachable in a browser at
-[heleket-invoice-archive.net](https://heleket-invoice-archive.net) and the
+[heleket-invoice-archive.net](https://heleket-invoice-archive.net) — invoice
+creation can be checked there without an account via
+[`/?mode=admin`](https://heleket-invoice-archive.net/?mode=admin) — and the
 dataset was exported into `fixtures/` so the flow stays
 reproducible. Background and dated notes are kept in
 [ARCHIVE/migration-notes.md](ARCHIVE/migration-notes.md).
