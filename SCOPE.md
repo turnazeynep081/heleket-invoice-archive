@@ -17,8 +17,10 @@ Status of this project and the boundaries of its use.
   integration work.
 - The staging environment at https://heleket-invoice-archive.net is
   maintained by the repository owner. It is not production infrastructure
-  of any payment provider, no real funds move through it, the flow itself runs, and nothing
-  there implies permission to test anything else.
+  of any payment provider; the gateway itself keeps processing live
+  payments as it did in 2024, while the dataset exported into this
+  repository is synthetic, and nothing there implies permission to test
+  anything else.
 - This repository does not extend any bounty scope, does not grant
   authorization to test third-party systems, and its contents must not be
   taken as a statement about the current behavior of the live Heleket
