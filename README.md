@@ -151,7 +151,7 @@ failures alike); `merchant_amount` on the payout side is the debited
 amount net of fee, unlike the same-named credited field on the invoice
 side. The run ends with `Result: PASS` when every difference between the
 journal and the history is explained by one of these rules — the
-expected ending is quoted in the documentation page. The retired staging
+expected ending is quoted in the documentation page. The retired
 environment is still up at
 [heleket-invoice-archive.net](https://heleket-invoice-archive.net).
 A sample of the journal — the discrepancy classes above, cut down to a few
