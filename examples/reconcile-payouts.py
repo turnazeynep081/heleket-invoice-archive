@@ -37,6 +37,14 @@ PAID = "paid"
 # Closed without a payout; a payout may also fail without being final yet.
 NOFUNDS_STATUSES = ("fail", "cancel", "system_fail")
 
+# finding kinds that stay open for a production close even when a rule explains them
+PRODUCTION_BLOCKER_KINDS = {
+    "duplicate_journal_rows",
+    "journal_closed_open_payout",
+    "unexplained_amount_difference",
+    "payout_missing_in_journal",
+}
+
 # finding kinds covered by the documented rules
 EXPLAINED_KINDS = {
     "duplicate_journal_rows",
@@ -268,6 +276,8 @@ def main() -> int:
     explained = sum(1 for f in findings if f["kind"] in EXPLAINED_KINDS)
     print(f"    {len(findings)} findings, {explained} explained, "
           f"{len(findings) - explained} unexplained")
+    blockers = sum(1 for f in findings if f["kind"] in PRODUCTION_BLOCKER_KINDS)
+    print(f"    production reading: {explained} explained, {blockers} to close before sign-off")
     print()
     if bad_signs:
         print("Result: FAIL")
