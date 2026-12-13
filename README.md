@@ -40,6 +40,16 @@ payout side of the same contract (`status` in `process`, `check`, `paid`,
 `fail`, `cancel`, `system_fail`, repeated `order_id` returning the
 existing payout).
 
+### Screens, if the live fetch is blocked
+
+Raw image files next to this README, so no CDN is involved in reading them:
+[the amount step](docs/img/step1-amount.png) ·
+[the generated link](docs/img/step2-link.png) ·
+[the payment page](docs/img/step3-payment.png) ·
+[the same page at phone width](docs/img/step3-mobile.png) ·
+[the transfer attempt ending](docs/img/step4-failed.png) ·
+[the wallet picker](docs/img/step5-wallets.png)
+
 ### The interface is readable as source
 
 The served build is published verbatim in
