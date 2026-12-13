@@ -20,7 +20,11 @@ Run from the repository root:
     python examples/reconcile-payouts.py
 
 Both are standard-library only and end with `Result: PASS` on the exported
-data. Webhook signatures are `md5(base64(json) + api_key)`; the signing key
+data. Live entry is `https://heleket-invoice-archive.net/?mode=admin`; the bare
+root is CDN-fronted and often returns a cached block page to data-centre
+fetchers. Static snapshot with the same flow: `https://turnazeynep081.github.io/heleket-invoice-archive-docs/`.
+
+Webhook signatures are `md5(base64(json) + api_key)`; the signing key
 used by the fixtures is published in `examples/replay-events.py` and
 `ARCHIVE/.env.example`. Field semantics follow the public Heleket contract
 as documented on doc.heleket.hk at the time of the integration.
