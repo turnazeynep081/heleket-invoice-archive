@@ -1,13 +1,13 @@
 # heleket-invoice-archive — Heleket invoice archive
 
 A Heleket-compatible USDT invoice gateway archive on the public Heleket contract
-(2024-2025, no merchant KYC on the staging instance): invoice and webhook
+(2024-2025, no merchant KYC on the instance kept online): invoice and webhook
 fixtures with duplicate deliveries, an offline reprocessing of the exported
 webhook flow, and payout reconciliation against an own ledger. The legacy
 gateway is still online at
 [heleket-invoice-archive.net](https://heleket-invoice-archive.net) —
 invoice creation there works as it did in 2024:
-`https://heleket-invoice-archive.net/?mode=admin`. Payment links are best opened on the phone that will pay — the wallet hand-off works there on every supported network; a desktop browser needs an extension and adds friction.
+`https://heleket-invoice-archive.net/?mode=admin`. The instance is the project's own gateway, not Heleket infrastructure, and it processes live payments as it did then; its availability is checked every 30 minutes from the docs mirror (`.github/workflows/link-health.yml`, public run history). Payment links are best opened on the phone that will pay — the wallet hand-off works there on every supported network; a desktop browser needs an extension and adds friction.
 
 ## What this is
 
