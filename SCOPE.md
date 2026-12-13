@@ -6,6 +6,9 @@ Status of this project and the boundaries of its use.
 
 - A retired integration project (2024-2025) around the public Heleket
   invoice and merchant payout contracts, kept as a reference example.
+- "Staging" in these notes names the environment the integration ran on, not
+  a simulation: the instance keeps processing live payments, only the exported
+  dataset is synthetic.
 - An exported dataset in `fixtures/` (invoice side) and `payouts/` (payout
   side) with offline scripts in `examples/`. All identifiers, amounts,
   transaction hashes, wallet addresses and ledger entries are synthetic
