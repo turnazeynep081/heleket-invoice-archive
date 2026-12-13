@@ -135,6 +135,30 @@ Findings
 Result: PASS
 ```
 
+## Reading the result in production
+
+`Result: PASS` means every difference maps to a documented rule. That is
+the right bar for a closing routine, but it is deliberately not the
+production bar: an explained difference is still a difference.
+
+| Class | What it means | How to treat it |
+| --- | --- | --- |
+| double posting of one payout | the journal books the same payout twice | fix the booking, never absorb as PASS |
+| premature close | journal says done while the provider is still `is_final: false` | fix the booking; the row reopens on the final delivery |
+| amount mismatch | journal amount differs from the `merchant_amount` debit | investigate the fee booking |
+| explained, non-material | the rule in the fixture (duplicate delivery, open non-final row) | absorb, keep the rule |
+| unexplained | no rule matches | block the close |
+
+A payout sitting in `process` without a `txid` is not an error by itself —
+the transaction may still complete, so re-checking beats re-issuing:
+
+| Age | Action (local policy, not a provider SLA) |
+| --- | --- |
+| < 15 min | normal wait |
+| 15–60 min | re-check through the payout information endpoint |
+| 1–24 h | flag for the operator |
+| > 24 h | manual reconciliation and support contact |
+
 ## Dataset assumptions
 
 These choices are specific to the exported payout dataset in `payouts/`:
