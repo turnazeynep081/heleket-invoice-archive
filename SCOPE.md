@@ -13,8 +13,8 @@ Status of this project and the boundaries of its use.
 
 ## What this project is not
 
-- It is not an official Heleket resource, and the author is not affiliated
-  with Heleket.
+- The author maintains the staging environment as a private record of the
+  integration work.
 - The staging environment at https://heleket-invoice-archive.net is
   maintained by the repository owner. It is not production infrastructure
   of any payment provider, no real funds move through it, the flow itself runs, and nothing
