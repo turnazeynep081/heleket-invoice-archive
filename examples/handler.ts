@@ -1,6 +1,9 @@
 // The 2024 fulfilment handler, trimmed to the signing and dedupe path.
 import { createHash, timingSafeEqual } from "node:crypto";
 
+// minimal slice of the driver used by the handler
+type Db = { run(sql: string, params: unknown[]): { changes: number } };
+
 type HeleketEvent = {
   event_id: string;
   order_id: string;
