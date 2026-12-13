@@ -1,4 +1,6 @@
 // The 2024 fulfilment handler, trimmed to the signing and dedupe path.
+import { createHash, timingSafeEqual } from "node:crypto";
+
 type HeleketEvent = {
   event_id: string;
   order_id: string;
@@ -21,6 +23,19 @@ const CLAIM_SQL = `
   insert into heleket_fulfilment (order_id) values (?)
   on conflict (order_id) do nothing returning order_id`;
 
+// sign = md5(base64(raw body) + api_key), per the request-format convention
+function expectedSign(rawBody: string, apiKey: string): string {
+  return createHash("md5")
+    .update(Buffer.from(rawBody, "utf-8").toString("base64") + apiKey)
+    .digest("hex");
+}
+
+function verifySign(e: HeleketEvent, rawBody: string, apiKey: string): boolean {
+  const expected = Buffer.from(expectedSign(rawBody, apiKey));
+  const actual = Buffer.from(e.sign);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
 function shouldFulfil(e: HeleketEvent): boolean {
   return e.payment_status === "paid" && e.is_final === true;
 }
@@ -30,8 +45,15 @@ const TERMINAL_OR_TRANSIENT = new Set([
   "paid", "paid_over", "wrong_amount", "fail", "cancel", "system_fail", "locked",
 ]);
 
-export function onEvent(e: HeleketEvent, db: Db): "fulfil" | "skip" | "park" {
-  if (!verifySign(e)) return "skip";
+export function onEvent(
+  e: HeleketEvent,
+  rawBody: string,
+  apiKey: string,
+  db: Db,
+): "fulfil" | "skip" | "park" {
+  if (!verifySign(e, rawBody, apiKey)) return "skip";
+  // delivery history is written before any decision, so a crash after this point is recoverable
+  db.run(FULFIL_SQL, [e.event_id, e.order_id, e.payment_status, e.is_final ? 1 : 0]);
   if (!TERMINAL_OR_TRANSIENT.has(e.payment_status)) return "park"; // unknown statuses are held for review, never fulfilled
   if (e.payment_status === "wrong_amount_waiting") return "park";
   if (!shouldFulfil(e)) return "skip";
