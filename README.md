@@ -40,6 +40,15 @@ payout side of the same contract (`status` in `process`, `check`, `paid`,
 `fail`, `cancel`, `system_fail`, repeated `order_id` returning the
 existing payout).
 
+### Where an invoice lives
+
+Invoices created through the instance live in the gateway's own store only:
+they are addressed by their link, the page tracks their status, and they do
+not appear in a Heleket business cabinet. No merchant object, no API key and
+no account are involved. The invoice page is therefore the record of the
+invoice — verifiable by contract, network and amount against the chain, not
+by a lookup in an official cabinet.
+
 ## Where it came from
 
 This is the earlier integration project of a contractor who built and
