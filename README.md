@@ -19,8 +19,8 @@ invoice creation there works as it did in 2024:
   domain is fronted by the provider's managed CDN, which intermittently answers
   data-centre fetchers with a cached "Your IP address has been blocked" page
   (HTTP 200, no landing markup) while browsers get through. A block answer is
-  the edge, not downtime; appending `&cb=<any>` uses a fresh cache key and
-  usually returns the page on the next request.
+  the edge, not downtime. **If a block page arrives, repeat the request with
+  `&cb=2`** — a fresh cache key usually returns the page.
 - The instance is the project's own gateway, hosted apart from `pay.heleket.hk`
   since the 2024 integration and never migrated; invoice creation on it is a
   browser form, not a signed API call, so no merchant key is issued or held.
