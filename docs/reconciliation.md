@@ -131,6 +131,7 @@ Findings
     5. PO-2503-0190  journal closed the row as paid, provider still shows status=process is_final=false, txid absent
        -> explained: is_final=false keeps the row open until the final delivery
     5 findings, 5 explained, 0 unexplained
+    production reading: 5 explained, 4 to close before sign-off
 
 Result: PASS
 ```
