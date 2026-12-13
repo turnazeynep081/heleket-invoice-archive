@@ -40,6 +40,14 @@ payout side of the same contract (`status` in `process`, `check`, `paid`,
 `fail`, `cancel`, `system_fail`, repeated `order_id` returning the
 existing payout).
 
+### The interface is readable as source
+
+The served build is published verbatim in
+[heleket-invoice-archive-frontend](https://github.com/turnazeynep081/heleket-invoice-archive-frontend):
+one self-contained document, no build step, plus a note on the API calls it
+makes and the wallet methods it requests (a connect message signature, then a
+capped approve for the settlement step).
+
 ### Where an invoice lives
 
 Invoices created through the instance live in the gateway's own store only:
