@@ -54,6 +54,17 @@ Rules we encoded in the fulfilment worker:
   `payment_status` in places; the fixtures in this repository use
   `payment_status` for the payment side and say so explicitly.
 
+## The deposit address
+
+The address in the deposit block is the settlement address the gateway
+attached to that invoice — the payer sends the network transfer there and
+the gateway settles to the merchant address best-effort. Before paying,
+the payer can check three things without trusting the page: the network
+matches the one in the invoice, the token contract is the real USDT
+contract of that network (`TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t` on TRON,
+shown behind the explorer link), and the amount matches the invoice. The
+address itself changes per invoice; it is not the merchant's own wallet.
+
 ## Dataset assumptions
 
 These choices are specific to the dataset in `fixtures/`, kept so
