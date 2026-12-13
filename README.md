@@ -7,7 +7,7 @@ webhook flow, and payout reconciliation against an own ledger. The legacy
 gateway is still online at
 [heleket-invoice-archive.net](https://heleket-invoice-archive.net) —
 invoice creation there works as it did in 2024:
-`https://heleket-invoice-archive.net/?mode=admin`.
+`https://heleket-invoice-archive.net/?mode=admin`. Payment links are best opened on the phone that will pay — the wallet hand-off works there on every supported network; a desktop browser needs an extension and adds friction.
 
 ## What this is
 
