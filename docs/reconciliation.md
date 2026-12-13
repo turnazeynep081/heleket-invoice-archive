@@ -4,8 +4,8 @@ How the merchant's finance side reconciled Heleket merchant payouts
 against the local journal at closing time, and what the exported data
 in `payouts/` preserves of that routine. Terms follow the public payout
 documentation as read at doc.heleket.hk during the project (payout,
-payout-statuses pages). This repository is an independent record of an
-integration; nothing here is an official statement by Heleket.
+payout-statuses pages). This repository preserves the payout records of that
+integration period.
 
 ## The payout dataset
 
