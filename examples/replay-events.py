@@ -100,6 +100,10 @@ def main() -> int:
         is_final = bool(payload["is_final"])
         event_id = delivery["event_id"]
 
+        if not hmac.compare_digest(delivery.get("sign") or "", expected_sign(payload)):
+            print(f"    {order_id}  event {event_id}  -> skipped: invalid signature")
+            continue
+
         if payload["payment_status"] == FINAL_PAID_STATUS and is_final:
             paid_deliveries_per_order[order_id] = paid_deliveries_per_order.get(order_id, 0) + 1
 
@@ -171,8 +175,10 @@ def main() -> int:
         mismatch.append(f"fulfilled orders {sorted(fulfilled_orders)} != paid invoices {sorted(paid_orders)}")
     for order_id in paid_orders:
         inv = by_order[order_id]
-        row = next(r for r in ledger if r["order_id"] == order_id)
-        if row["txid"] != inv["txid"] or row["merchant_amount"] != inv["merchant_amount"]:
+        row = next((r for r in ledger if r["order_id"] == order_id), None)
+        if row is None:
+            mismatch.append(f"{order_id}: no ledger row produced for a paid invoice")
+        elif row["txid"] != inv["txid"] or row["merchant_amount"] != inv["merchant_amount"]:
             mismatch.append(f"{order_id}: ledger row does not match invoice record")
 
     expected_rows = []
@@ -180,14 +186,21 @@ def main() -> int:
         for row in csv.DictReader(fh):
             expected_rows.append(row)
 
-    computed_rows = [
-        {k: (row[k] if row[k] is not None else "") for k in expected_rows[0].keys()}
-        for row in ledger
-    ]
-    ledger_match = computed_rows == expected_rows
+    if not expected_rows:
+        ledger_match = False
+        mismatch.append("reference ledger fixtures/ledger.csv is empty")
+    else:
+        columns = list(expected_rows[0].keys())
+        computed_rows = [
+            {k: (row[k] if row[k] is not None else "") for k in columns}
+            for row in ledger
+        ]
+        # row order inside the export is not part of the contract: compare sorted
+        key = lambda r: tuple(str(r.get(c, "")) for c in columns)  # noqa: E731
+        ledger_match = sorted(map(key, computed_rows)) == sorted(map(key, expected_rows))
     print(f"    expected ledger (fixtures/ledger.csv): {len(expected_rows)} rows, "
           f"matches replay output: {'PASS' if ledger_match else 'FAIL'}")
-    if not ledger_match:
+    if not ledger_match and expected_rows:
         mismatch.append("computed ledger differs from fixtures/ledger.csv")
 
     if bad_signs:
