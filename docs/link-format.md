@@ -59,3 +59,5 @@ distinguishes a crafted link from a generated one.
 For a bot, a shop or an agent, "shell out to a browser" is the slowest option in the
 chain. The token takes microseconds and works in a sandbox with no network, which also
 means the same code runs in a queue worker, in CI and on a phone.
+An invalid or missing token does not show a baked demo amount: the card enters an invalid-link
+state (banner, disabled buttons) until a fresh link is generated.
