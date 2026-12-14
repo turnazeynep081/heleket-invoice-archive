@@ -1,4 +1,5 @@
-# heleket-invoice-archive — Heleket invoice archive
+#   If the payer reports a suspicious-transaction warning: the signature signs text only, and the approve screen shows the contract, spender and cap — match them, or stop.
+ heleket-invoice-archive — Heleket invoice archive
 
 ## Why the name
 
