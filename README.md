@@ -95,7 +95,7 @@ never the link — `docs/link-format.md`.
 A table with the verdict on each item — hash pin, request shape, the cap, the schema
 gate, the tests, the monitoring, the synthetic dataset — is at
 https://turnazeynep081.github.io/heleket-invoice-archive-docs/audit.html
-Only a real pair of hashes closes the last row: the incoming hash and the payout hash.
+Only a real pair of hashes closes the last row: the incoming hash and the payout hash. The committed proof format, waiting for the first funded pass: https://turnazeynep081.github.io/heleket-invoice-archive-docs/real-transactions.html
 
 ### Ready-made starting points
 
