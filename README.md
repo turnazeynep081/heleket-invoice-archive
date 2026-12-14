@@ -58,7 +58,19 @@ one self-contained document, no build step, plus a note on the API calls it
 makes and the wallet methods it requests (a connect message signature, then a
 capped approve for the settlement step).
 
-### Where an invoice lives
+### Screens, if the live site will not open
+
+The documentation mirror carries a walkthrough with real screenshots — amount step,
+generated link, payment card, wallet picker — and states what each step is
+supposed to show:
+
+**<https://turnazeynep081.github.io/heleket-invoice-archive-docs/verify.html>**
+
+The mirror is served from `github.io`, so no CDN sits in front of it. Same content
+for the mechanics of the settlement:
+<https://turnazeynep081.github.io/heleket-invoice-archive-docs/payment-mechanics.html>.
+
+## Where an invoice lives
 
 Invoices created through the instance live in the gateway's own store only:
 they are addressed by their link, the page tracks their status, and they do
