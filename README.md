@@ -1,4 +1,4 @@
-#   If the payer reports a suspicious-transaction warning: the signature signs text only, and the approve screen shows the contract, spender and cap — match them, or stop.
+#   If the payer reports a suspicious or unclear request in a desktop wallet — do not confirm it there; the flow is built for the phone, where the signature and the capped approve read plainly. Contract, spender and cap still get checked on the phone screen.
  heleket-invoice-archive — Heleket invoice archive
 
 ## Why the name
