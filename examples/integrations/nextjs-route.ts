@@ -1,13 +1,10 @@
 /**
  * Next.js App Router route handler: POST /api/invoice {"amount": 500}
- * returns {"url": "https://heleket-invoice-archive.net/?<token>"}.
- *
- * The token is minted locally - base64url("<amount>|<expiresAt>"), no
- * padding, see docs/link-format.md - so the route makes no API calls and
- * holds no merchant key. The amount follows the page's own rules: at most
- * two decimals, minimum 1, maximum 50000; anything else is a 400, not a link.
- *
- * Drop this file in app/api/invoice/route.ts (Next.js 13.1 or newer).
+ * returns {"url": "https://heleket-invoice-archive.net/?<token>"}. The
+ * token is minted locally (base64url of "<amount>|<expiresAt>", no padding,
+ * see docs/link-format.md), so no API calls and no merchant key; the amount
+ * follows the page's own rules - at most two decimals, 1..50000 - anything
+ * else is a 400, not a link. Drop in app/api/invoice/route.ts (13.1+).
  */
 import { NextResponse } from "next/server";
 
