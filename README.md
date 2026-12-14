@@ -87,9 +87,9 @@ never the link — `docs/link-format.md`.
 - An invoice in a minute, and proof it was paid: https://turnazeynep081.github.io/heleket-invoice-archive-docs/invoice-in-a-minute.html
 - The same fixtures stand alone for offline tests: https://github.com/turnazeynep081/heleket-invoice-fixtures
 - MCP server for agents: https://turnazeynep081.github.io/heleket-invoice-archive-docs/mcp.html
-- Create a link without signing up (RU): https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-invoice-bez-registracii.html
-- Russian entry, both questions in one place — «хелекет инвойс» (как выставить счёт) и «приём USDT без KYC»: https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-invoice-bez-registracii.html и https://turnazeynep081.github.io/heleket-invoice-archive-docs/ru/qa/kyc.html
-- Direct-link generators vs this build: https://turnazeynep081.github.io/heleket-invoice-archive-docs/vs-direct-link_generators.html
+- Create a USDT link without signing up or KYC, with short answers: https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-invoice-bez-registracii.html
+- The same note as a step list, and the KYC question: https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-invoice-bez-registracii.html and https://turnazeynep081.github.io/heleket-invoice-archive-docs/ru/qa/kyc.html
+- Direct-link generators vs this build: https://turnazeynep081.github.io/heleket-invoice-archive-docs/vs-direct-link-generators.html
 - Exact sums vs fractional payer tags: https://turnazeynep081.github.io/heleket-invoice-archive-docs/exact-amount-invoices.html
 - Receiving money as the merchant: https://turnazeynep081.github.io/heleket-invoice-archive-docs/receiving.html
 
