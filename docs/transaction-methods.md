@@ -40,3 +40,12 @@ close the gap in practice: the spender field is the address printed on the card,
 equals the invoice amount, and the resulting `transferFrom` is read in the explorer afterwards
 with the `To` field checked. Also: the four-hour invoice expiry does not revoke a granted
 allowance — it persists until used or reset.
+## What the frontend does not check
+
+The approve request itself is built server-side: the frontend hands the wallet a command
+payload and does not re-verify the contract, the method selector, the spender or the
+allowance amount against the card before asking for the signature. Two checks close that
+gap in practice: the wallet screen at signing time (read contract, spender, cap there —
+the wallet is the authority), and the resulting Approval transaction read afterwards in
+the explorer. A reviewer who wants more than that needs the server transcript, which is
+not published.
