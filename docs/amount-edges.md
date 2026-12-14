@@ -2,6 +2,18 @@
 
 The card is a view. The invoice is a record. Every case below is about the record, and every one of them is resolved from the chain plus the order reference — never from the card's state.
 
+## A payer withdrawing from an exchange
+
+Two things change and one stays. The approve disappears — an exchange sends from its own hot wallet, so nothing of the payer's is ever delegated. The order reference stops travelling on its own, because exchange withdrawal forms carry only address, amount and network — and a memo field, when the network has one (TRON does not).
+
+What stays is the matching problem: this build has a single settlement address, so an incoming transfer is identified by amount and time, not by a per-invoice address. That is fine for one open invoice and gets thin with several open at once.
+
+Practical consequences:
+
+- exchange fee may be taken from the amount — a 2000 USDT withdrawal that arrives as 1999 sits below the 2 % band only if the fee is small, otherwise it becomes `wrong_amount_waiting`;
+- the timestamp of the withdrawal request is worth keeping, not just the hash;
+- with two invoices open at similar amounts the match is genuinely ambiguous — stagger the amounts or close one first.
+
 ## Underpayment
 
 The tolerance is 2 % of the invoice amount and it runs one way. Inside the band the invoice settles at the amount received; below it the invoice stays open as `wrong_amount_waiting` and the same address keeps accepting the remainder.
