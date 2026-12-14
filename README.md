@@ -1,5 +1,13 @@
 # heleket-invoice-archive — Heleket invoice archive
 
+## Why the name
+
+"Heleket invoice archive" is a description, not a claim: it is an archive of an
+integration against the Heleket contract, kept online. It is not the official
+payment-history screen of the platform, and invoices issued here live in the
+gateway's own records rather than the official dashboard. A reviewer who searches
+the name next to Heleket's documentation should land here and read exactly that.
+
 ## Status, on one screen
 
 | Question | Answer |
