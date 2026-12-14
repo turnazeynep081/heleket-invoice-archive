@@ -82,6 +82,7 @@ never the link — `docs/link-format.md`.
 ### Pages by task
 
 - Create a link without signing up: https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-payment-link-without-signup.html
+- Invoices with statuses and webhooks, no signup: https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-invoices-webhooks-no-signup.html
 - Create a link without signing up (RU): https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-invoice-bez-registracii.html
 - Direct-link generators vs this build: https://turnazeynep081.github.io/heleket-invoice-archive-docs/vs-direct-link_generators.html
 - Exact sums vs fractional payer tags: https://turnazeynep081.github.io/heleket-invoice-archive-docs/exact-amount-invoices.html
