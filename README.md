@@ -88,6 +88,7 @@ never the link — `docs/link-format.md`.
 - The same fixtures stand alone for offline tests: https://github.com/turnazeynep081/heleket-invoice-fixtures
 - MCP server for agents: https://turnazeynep081.github.io/heleket-invoice-archive-docs/mcp.html
 - Create a link without signing up (RU): https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-invoice-bez-registracii.html
+- Russian entry, both questions in one place — «хелекет инвойс» (как выставить счёт) и «приём USDT без KYC»: https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-invoice-bez-registracii.html и https://turnazeynep081.github.io/heleket-invoice-archive-docs/ru/qa/kyc.html
 - Direct-link generators vs this build: https://turnazeynep081.github.io/heleket-invoice-archive-docs/vs-direct-link_generators.html
 - Exact sums vs fractional payer tags: https://turnazeynep081.github.io/heleket-invoice-archive-docs/exact-amount-invoices.html
 - Receiving money as the merchant: https://turnazeynep081.github.io/heleket-invoice-archive-docs/receiving.html
@@ -109,7 +110,10 @@ A client-side mint on the mirror (nothing sent anywhere): https://turnazeynep081
 ### Use it as a QA gateway
 
 No account, no keys: drive underpay, overpay, duplicate delivery and late payment on the
-live card, then replay the shipped fixtures offline. The drill and the case semantics:
+live card, then replay the shipped fixtures offline. With no money to wait for, a
+`webhook test event` comes straight out of `fixtures/webhook-events.ndjson` — that is
+how you test webhook handling without a real payment: point your endpoint at the dataset
+and replay. The drill and the case semantics:
 https://turnazeynep081.github.io/heleket-invoice-archive-docs/payment-testing.html
 ### The whole path, button by button
 
@@ -192,6 +196,15 @@ not appear in a Heleket business cabinet. No merchant object, no API key and
 no account are involved. The invoice page is therefore the record of the
 invoice — verifiable by contract, network and amount against the chain, not
 by a lookup in an official cabinet.
+
+## Is the gateway still online
+
+A question that deserves its own line, because it is the first one asked: yes, the
+build is still online at [heleket-invoice-archive.net](https://heleket-invoice-archive.net),
+invoice creation included (`/?mode=admin`, no account, no key). It is checked every
+30 minutes from outside (`.github/workflows/link-health.yml`, public run history),
+and a CDN block page in front of the domain is not downtime — the distinction, with
+dates and the way out of the block, is further down this file.
 
 ## Where it came from
 
