@@ -63,7 +63,7 @@ the payer can check three things without trusting the page: the network
 matches the one in the invoice, the token contract is the real USDT
 contract of that network (`TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t` on TRON,
 shown behind the explorer link), and the amount matches the invoice. The
-address itself changes per invoice; it is not the merchant's own wallet.
+address is the gateway's, and on this build it is one address for the instance rather than one per invoice — which is why matching relies on amount, time and the order reference. It is never the merchant's own wallet.
 
 ## Dataset assumptions
 

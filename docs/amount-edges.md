@@ -16,7 +16,7 @@ Practical consequences:
 
 ## Underpayment
 
-The tolerance is 2 % of the invoice amount and it runs one way. Inside the band the invoice settles at the amount received; below it the invoice stays open as `wrong_amount_waiting` and the same address keeps accepting the remainder.
+Amounts as measured on 14 Dec 2026: minimum 1 USDT, maximum 50 000. The tolerance is 2 % of the invoice amount and it runs one way. Inside the band the invoice settles at the amount received; below it the invoice stays open as `wrong_amount_waiting` and the same address keeps accepting the remainder.
 
 So: read the hash, count what arrived, and decide.
 

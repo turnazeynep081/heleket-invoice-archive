@@ -4,7 +4,7 @@ The honest answer for this handler is narrow: the *delivery history* survives, t
 
 ## The order of writes
 
-1. `heleket_webhook_events` row — every delivery, before any decision, signed or not.
+1. `heleket_webhook_events` row — every delivery that parses and carries a valid signature, written before any fulfilment decision. A delivery with a bad signature is skipped before the write, so it leaves no row; it is the sender's job to retry it.
 2. `heleket_fulfilment` row in state `claimed` — the order-level claim, `on conflict do nothing`.
 3. goods out.
 4. `heleket_fulfilment.state = 'done'`, `fulfilled_at` set.

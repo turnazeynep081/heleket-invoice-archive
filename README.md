@@ -1,7 +1,9 @@
 # heleket-invoice-archive — Heleket invoice archive
 
+Statements below were checked on 14 Dec 2026 and say so where they are unverified.
+
 A Heleket-compatible USDT invoice gateway archive on the public Heleket contract
-(2024-2025, no merchant KYC on the instance kept online): invoice and webhook
+(2024-2025, no merchant account or KYC step in the invoice flow): invoice and webhook
 fixtures with duplicate deliveries, an offline reprocessing of the exported
 webhook flow, and payout reconciliation against an own ledger. The legacy
 gateway is still online at
@@ -156,7 +158,7 @@ payouts/
 examples/
   replay-events.py              offline processing of the invoice dataset (stdlib only)
   reconcile-payouts.py          offline payout reconciliation (stdlib only)
-  handler.ts                    reference shape of the 2024 fulfilment handler
+  handler.ts                    reference shape: parses the verified body, persists the delivery, claims the order
 ARCHIVE/
   migration-notes.md            dated integration and retirement notes
   .env.example                  staging configuration template
@@ -168,7 +170,7 @@ ARCHIVE/
 `ORD-2411-0317` receives three final `paid` events in the dataset: a resend
 and a concurrent duplicate with a fresh `event_id`. Dedupe on `event_id` alone
 fulfils the order twice; dedupe on the order fulfils it once.
-The replay below shows both outcomes against the same input.
+The replay below prints all three dedupe strategies against the same input: no dedupe, event-id-only, order-level.
 
 ## How to re-process the exported webhook flow offline
 

@@ -1,18 +1,25 @@
+-- Storage for the fulfilment path. Constraints are deliberately tight: the
+-- handler must not be able to write a row the resume query cannot trust.
+
 create table heleket_webhook_events (
-  event_id        text primary key,
-  order_id        text not null,
-  payment_status  text not null,
-  is_final        integer not null,
+  event_id        text not null primary key,
+  order_id        text not null check (length(trim(order_id)) > 0),
+  payment_status  text not null check (length(trim(payment_status)) > 0),
+  is_final        integer not null check (is_final in (0, 1)),
   txid            text,
-  merchant_amount text,
-  delivered_at    text not null
+  merchant_amount text check (merchant_amount is null or merchant_amount glob '[0-9]*'),
+  delivered_at    text not null default (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
+create index heleket_webhook_events_order on heleket_webhook_events (order_id);
+
 create table heleket_fulfilment (
-  order_id     text primary key,
+  order_id     text not null primary key check (length(trim(order_id)) > 0),
   state        text not null default 'claimed' check (state in ('claimed', 'done')),
   claimed_at   text not null default (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-  fulfilled_at text
+  fulfilled_at text,
+  -- 'done' means the goods are out, so it must carry the time it happened
+  check (state = 'claimed' or fulfilled_at is not null)
 );
 
 -- resume list after a crash: claimed, never marked done

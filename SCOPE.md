@@ -14,6 +14,13 @@ Status of this project and the boundaries of its use.
   transaction hashes, wallet addresses and ledger entries are synthetic
   data, not real transactions.
 
+## The real-money statement, in one sentence
+
+Real-fund settlement through the instance has **not** been independently
+demonstrated: the build processes live payments as it did in 2024, and every
+published transaction record is synthetic. Both halves are true at once, and the
+rest of this file should be read with that split in mind.
+
 ## What this project is not
 
 - The author maintains the staging environment as a private record of the
