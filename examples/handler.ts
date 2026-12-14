@@ -22,9 +22,18 @@ const FULFIL_SQL = `
   on conflict (event_id) do nothing`;
 
 // order level claim: the fulfilment key is the order, not the event.
+// The claim is written *before* delivery and marked done *after* it, so a crash
+// between the two leaves a row in state 'claimed' that the recovery query finds.
 const CLAIM_SQL = `
-  insert into heleket_fulfilment (order_id) values (?)
+  insert into heleket_fulfilment (order_id, state) values (?, 'claimed')
   on conflict (order_id) do nothing returning order_id`;
+
+const MARK_DONE_SQL = `
+  update heleket_fulfilment set state = 'done', fulfilled_at = ? where order_id = ?`;
+
+const STUCK_SQL = `
+  select order_id, claimed_at from heleket_fulfilment
+  where state = 'claimed' and claimed_at < ?`;
 
 // sign = md5(base64(raw body) + api_key), per the request-format convention
 function expectedSign(rawBody: string, apiKey: string): string {
@@ -61,4 +70,16 @@ export function onEvent(
   if (e.payment_status === "wrong_amount_waiting") return "park";
   if (!shouldFulfil(e)) return "skip";
   return db.run(CLAIM_SQL, [e.order_id]).changes ? "fulfil" : "skip";
+}
+
+// Called by the caller once the goods are actually out. Until this runs the
+// order stays 'claimed' and shows up in stuckFulfilments().
+export function markDelivered(orderId: string, db: Db, at = new Date().toISOString()): void {
+  db.run(MARK_DONE_SQL, [at, orderId]);
+}
+
+// Orders claimed but never marked done — the resume list after a restart.
+// A worker replays them from the delivery history before it takes new traffic.
+export function stuckFulfilments(db: Db, olderThan: string): Array<{ order_id: string; claimed_at: string }> {
+  return db.run(STUCK_SQL, [olderThan]) as unknown as Array<{ order_id: string; claimed_at: string }>;
 }

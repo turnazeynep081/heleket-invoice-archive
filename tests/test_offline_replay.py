@@ -32,6 +32,55 @@ class OfflineScripts(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, proc.stderr)
                 self.assertIn(expected, proc.stdout)
 
+    def test_replay_fails_when_order_level_dedupe_is_removed(self):
+        """A test that cannot fail proves nothing: break the logic, expect FAIL."""
+        import shutil
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "repo"
+            shutil.copytree(REPO, copy, ignore=shutil.ignore_patterns(".git"))
+            script = copy / "examples/replay-events.py"
+            source = script.read_text(encoding="utf-8")
+            broken = source.replace(
+                'elif order_id in fulfilled_orders:', 'elif False:'
+            )
+            self.assertNotEqual(source, broken, "dedupe branch not found to break")
+            script.write_text(broken, encoding="utf-8")
+
+            proc = subprocess.run(
+                [sys.executable, str(script)],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                cwd=str(copy),
+            )
+            self.assertNotEqual(proc.returncode, 0, "broken dedupe still passed")
+            self.assertIn("Result: FAIL", proc.stdout)
+
+    def test_replay_flags_a_tampered_payload(self):
+        """Mutating one amount must break the signature check and the ledger."""
+        import shutil
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "repo"
+            shutil.copytree(REPO, copy, ignore=shutil.ignore_patterns(".git"))
+            ndjson = copy / "fixtures/webhook-events.ndjson"
+            text = ndjson.read_text(encoding="utf-8")
+            tampered = text.replace('"amount":"15.00"', '"amount":"14.00"', 1)
+            self.assertNotEqual(text, tampered, "amount not found to tamper with")
+            ndjson.write_text(tampered, encoding="utf-8")
+
+            proc = subprocess.run(
+                [sys.executable, str(copy / "examples/replay-events.py")],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                cwd=str(copy),
+            )
+            self.assertNotEqual(proc.returncode, 0, "tampered payload still passed")
+
     def test_replay_output_matches_the_recorded_reference(self):
         proc = subprocess.run(
             [sys.executable, str(REPO / "examples/replay-events.py")],

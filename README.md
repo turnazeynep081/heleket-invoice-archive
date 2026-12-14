@@ -158,8 +158,8 @@ ARCHIVE/
 ## Why does the same final paid webhook arrive twice
 
 `ORD-2411-0317` receives three final `paid` events in the dataset: a resend
-and a concurrent duplicate with a fresh `event_id`. Dedupe on `event_id`
-only fulfils the order three times; dedupe on the order fulfils it once.
+and a concurrent duplicate with a fresh `event_id`. Dedupe on `event_id` alone
+fulfils the order twice; dedupe on the order fulfils it once.
 The replay below shows both outcomes against the same input.
 
 ## How to re-process the exported webhook flow offline

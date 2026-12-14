@@ -46,20 +46,67 @@ def expected_sign(payload: dict) -> str:
     return hashlib.md5((encoded + SIGNING_KEY).encode("utf-8")).hexdigest()
 
 
+def expected_sign_raw(raw_payload: str) -> str:
+    """:func:`expected_sign` over the bytes as delivered."""
+    encoded = base64.b64encode(raw_payload.encode("utf-8")).decode("ascii")
+    return hashlib.md5((encoded + SIGNING_KEY).encode("utf-8")).hexdigest()
+
+
 def load_invoices() -> list[dict]:
     with (FIXTURES / "invoices.json").open("r", encoding="utf-8") as fh:
         return json.load(fh)
 
 
-def load_webhooks() -> list[dict]:
+def raw_payload_text(line: str) -> str:
+    """Return the exact ``payload`` object text as it sits in the delivered line.
+
+    Re-serialising a parsed dict is what a naive verifier does, and it hides
+    formatting drift between sender and receiver: the signature is defined over
+    the raw body, so the raw body is what gets hashed here.
+    """
+    marker = '"payload":'
+    start = line.index(marker) + len(marker)
+    depth = 0
+    for pos in range(start, len(line)):
+        char = line[pos]
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return line[start:pos + 1]
+    raise ValueError("unterminated payload object")
+
+
+def load_webhooks() -> list[tuple[dict, str]]:
     events = []
     with (FIXTURES / "webhook-events.ndjson").open("r", encoding="utf-8") as fh:
         for lineno, line in enumerate(fh, start=1):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            events.append(json.loads(line))
+            try:
+                events.append((json.loads(line), raw_payload_text(line)))
+            except (ValueError, json.JSONDecodeError) as exc:
+                raise SystemExit(f"{FIXTURES.name}/{lineno}: {exc}") from exc
     return events
+
+
+def strict_bool(value) -> bool:
+    """Accept only a real boolean or the two string literals.
+
+    ``bool("false")`` is True, which is how a stringified payload silently
+    turns a non-final event into a final one.
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in ("true", "1"):
+            return True
+        if lowered in ("false", "0"):
+            return False
+    raise ValueError(f"is_final is not boolean-like: {value!r}")
 
 
 def fmt(value) -> str:
@@ -68,7 +115,8 @@ def fmt(value) -> str:
 
 def main() -> int:
     invoices = load_invoices()
-    deliveries = load_webhooks()
+    deliveries_raw = load_webhooks()
+    deliveries = [event for event, _ in deliveries_raw]
 
     print("Invoice Replay - offline replay of the archived webhook fixtures")
     print(f"Input: {len(invoices)} invoices, {len(deliveries)} webhook deliveries")
@@ -77,11 +125,14 @@ def main() -> int:
     # verify every delivery signature
     print("Signature verification")
     bad_signs = 0
-    for delivery in deliveries:
-        ok = hmac.compare_digest(delivery.get("sign") or "", expected_sign(delivery["payload"]))
-        if not ok:
+    for delivery, raw_payload in deliveries_raw:
+        received = hmac.compare_digest(delivery.get("sign") or "", expected_sign_raw(raw_payload))
+        canonical = delivery.get("sign") == expected_sign(delivery["payload"])
+        if not received:
             bad_signs += 1
-            print(f"    FAIL {delivery['event_id']} signature mismatch")
+            print(f"    FAIL {delivery['event_id']} signature mismatch over the received bytes")
+        elif not canonical:
+            print(f"    note {delivery['event_id']} passes over the raw bytes but not over a re-serialized payload")
     print(f"    ok {len(deliveries) - bad_signs}/{len(deliveries)} deliveries carry "
           f"md5(base64(json) + signing key) signatures")
     print()
@@ -97,15 +148,18 @@ def main() -> int:
         payload = delivery["payload"]
         order_id = payload["order_id"]
         status = payload["payment_status"]
-        is_final = bool(payload["is_final"])
+        is_final = strict_bool(payload["is_final"])
         event_id = delivery["event_id"]
 
         if not hmac.compare_digest(delivery.get("sign") or "", expected_sign(payload)):
             print(f"    {order_id}  event {event_id}  -> skipped: invalid signature")
             continue
 
-        if payload["payment_status"] == FINAL_PAID_STATUS and is_final:
-            paid_deliveries_per_order[order_id] = paid_deliveries_per_order.get(order_id, 0) + 1
+        final_paid = payload["payment_status"] == FINAL_PAID_STATUS and is_final
+        if final_paid:
+            # every arrival is counted here, before dedupe, so the three
+            # strategies can be compared honestly below
+            paid_deliveries_per_order.setdefault(order_id, []).append(event_id)
 
         reason = None
         if event_id in seen_event_ids:
@@ -119,7 +173,7 @@ def main() -> int:
             print(f"    {order_id}  {state:<26} event {event_id}  -> skipped: {reason}")
             continue
 
-        if payload["payment_status"] == FINAL_PAID_STATUS and is_final:
+        if final_paid:
             fulfilled_orders[order_id] = delivery
             ledger.append({
                 "ts": delivery["delivered_at"],
@@ -146,10 +200,14 @@ def main() -> int:
     print()
 
     # per-order count of final paid deliveries
-    print("Final paid deliveries per order")
-    for order_id, count in sorted(paid_deliveries_per_order.items()):
-        print(f"    final '{FINAL_PAID_STATUS}' deliveries for {order_id}: {count} "
-              f"(event-id-only dedupe would fulfil {count}x, order-level dedupe: 1x)")
+    print("Final paid deliveries per order, under each dedupe strategy")
+    for order_id, event_ids in sorted(paid_deliveries_per_order.items()):
+        unique_events = len(dict.fromkeys(event_ids))
+        print(f"    {order_id}: {len(event_ids)} final deliveries — "
+              f"no dedupe: {len(event_ids)}x, dedupe on event_id: {unique_events}x, "
+              f"dedupe on order_id: 1x")
+        if len(event_ids) > unique_events:
+            print(f"      one of them repeats event_id {sorted({e for e in event_ids if event_ids.count(e) > 1})[0]}")
     print()
 
     # reconcile against the exported invoice list and ledger.csv
@@ -178,8 +236,25 @@ def main() -> int:
         row = next((r for r in ledger if r["order_id"] == order_id), None)
         if row is None:
             mismatch.append(f"{order_id}: no ledger row produced for a paid invoice")
-        elif row["txid"] != inv["txid"] or row["merchant_amount"] != inv["merchant_amount"]:
-            mismatch.append(f"{order_id}: ledger row does not match invoice record")
+        else:
+            checks = {
+                "txid": inv["txid"],
+                "merchant_amount": inv["merchant_amount"],
+                "invoice_uuid": inv["uuid"],
+                "currency": inv["currency"],
+            }
+            for field, expected in checks.items():
+                if row.get(field) != expected:
+                    mismatch.append(f"{order_id}: ledger {field} {row.get(field)!r} != invoice {expected!r}")
+            delivery = fulfilled_orders[order_id]["payload"]
+            for field in ("currency", "network", "invoice_id"):
+                invoice_field = "uuid" if field == "invoice_id" else field
+                if delivery.get(field) != inv[invoice_field]:
+                    mismatch.append(
+                        f"{order_id}: delivery {field} {delivery.get(field)!r} != invoice {inv[invoice_field]!r}")
+            paid_amount = str(delivery.get("amount", ""))
+            if paid_amount != str(inv["amount"]):
+                mismatch.append(f"{order_id}: paid amount {paid_amount!r} != invoiced {inv['amount']!r} on a final paid delivery")
 
     expected_rows = []
     with (FIXTURES / "ledger.csv").open("r", encoding="utf-8", newline="") as fh:

@@ -44,7 +44,12 @@ later deliveries of that state regardless of their `event_id`.
 In the dataset, `ORD-2411-0317` receives three final `paid`
 events (resend + concurrent duplicate). The script shows exactly this:
 
-- event-id-only dedupe would fulfil 3x;
+- event-id-only dedupe would fulfil **3x — no wait: 2x**. The same order arrives three times
+  as final paid; two of them repeat `whe-2411-0317-c3` (a resend), the third carries a fresh
+  `whe-2411-0317-d4`. Counted honestly: no dedupe 3x, dedupe on `event_id` 2x, dedupe on the
+  order 1x. An earlier revision of this page said "3x" for the event-id-only strategy because
+  the replay counted final deliveries before it deduplicated; the script now prints all three
+  strategies side by side.
 - order-level dedupe fulfils 1x and skips the rest;
 - the produced ledger matches the expected ledger
   (`fixtures/ledger.csv`), including the crash-recovery property: processing
