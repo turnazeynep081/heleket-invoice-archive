@@ -85,6 +85,16 @@ And when the first real payment happens, the two things that will be published a
 the incoming hash and the payout hash, tied to the order reference — the pair that
 the current absence of stubs a reviewer's table.
 
+## 6. Why is it free — who pays for the infrastructure?
+
+No billing path exists in this build: there is no plan, no fee configuration and no
+account to bill. The instance is kept because it is the reference environment for the
+integration work in this repository, and the infrastructure cost is the operator's.
+
+Two consequences worth saying out loud: there is no commercial SLA behind the pages,
+and there is no sales funnel — the contact surface is the issue tracker, not a form.
+If the build ever carries a fee, this file will say so before the payer meets it.
+
 ## Who answers, and where
 
 The issue tracker: <https://github.com/turnazeynep081/heleket-invoice-archive/issues>.
