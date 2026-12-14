@@ -45,3 +45,4 @@ cap (the invoice amount); the token is base64url, unsigned, so the link proves n
 the incoming hash with the To field checked is the payment's proof; the merchant's
 binding is the order reference the merchant keeps. Status vocabulary:
 https://turnazeynep081.github.io/heleket-invoice-archive-docs/payment-statuses.json
+The payer side is mobile-first: hand the link to the phone that will pay — card, timer and wallet hand-off are the mobile surface; desktop is for docs.
