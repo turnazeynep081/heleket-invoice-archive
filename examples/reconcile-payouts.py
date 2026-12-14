@@ -86,7 +86,11 @@ def load_journal() -> list[dict]:
 
 
 def money(value: str) -> Decimal:
-    return Decimal(str(value or "0"))
+    """Empty is not zero: an absent amount must be visible, not silently 0."""
+    text = str(value if value is not None else "").strip()
+    if not text:
+        raise ValueError("empty money value")
+    return Decimal(text)
 
 
 def fmt(value) -> str:
@@ -229,7 +233,13 @@ def main() -> int:
                       f"(journal {booked}, provider debit {debit})")
             journal_txid = (row["txid"] or "").strip()
             provider_txid = fmt(payout["txid"])
-            if journal_txid and payout["txid"] and journal_txid != payout["txid"]:
+            if not journal_txid or not payout["txid"]:
+                add_finding(
+                    "txid_absent_on_paid_payout", order_id,
+                    f"paid payout without a hash on "
+                    f"{'journal' if not journal_txid else 'provider'} side")
+                print(f"    {order_id}  paid payout missing a txid")
+            elif journal_txid != payout["txid"]:
                 add_finding("txid_mismatch", order_id,
                             f"journal txid {journal_txid} != provider txid {provider_txid}")
                 print(f"    {order_id}  txid mismatch between journal and provider")

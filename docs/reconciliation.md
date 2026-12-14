@@ -176,3 +176,18 @@ These choices are specific to the exported payout dataset in `payouts/`:
 
 See also [invoice-flow.md](invoice-flow.md) for the payment-side field
 semantics and [../SCOPE.md](../SCOPE.md) for the status of this project.
+
+## Known gaps, stated instead of hidden
+
+Three things this pair of datasets cannot show, and should not be read as showing:
+
+- **No payout hash anywhere.** `fixtures/ledger.csv` carries the incoming `txid` only,
+  so a finished order's second hash exists in the documentation but not in the export.
+- **No invoice → payout trace.** `ORD-2412-0889` is linked to `PO-2412-1156`, but the
+  invoice settles 41.13 USDT on 8 Dec while the payout is 147.00 USDT on 16 Dec. The
+  difference needs either other funding or an opening balance, and the export has
+  neither.
+- **A PASS here means every deviation is classified, not that the books are correct.**
+  Double rows and premature closures can pass as "explained". `production blockers`
+  is the counter to watch, and it does not cover every class either.
+

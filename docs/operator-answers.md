@@ -35,13 +35,14 @@ wallet screen, not the site, is the authority on what is being signed.
 
 ## 3. What actually arrives on the merchant's wallet from a 2000 USDT invoice?
 
-2000.00 USDT minus the network fee of the making transfer, which the sender pays —
-the invoice itself carries no gateway fee. TRC-20 network fee on a plain transfer is
+In USDT the received amount is 2000.00. Network fees are separate: TRON charges them in TRX, paid by the sending side, so they do not shrink the USDT amount. The invoice carries no gateway fee on the paying side. TRC-20 network fee on a plain transfer is
 in the region of 1–3 TRX equivalent, taken by the chain, not by the gateway.
 
 Then the payout: the merchant states an address, the release is a second transfer
-from the settlement address, and its network fee is on the settlement side. So the
-short answer is 2000 minus one network fee, and the payout is a separate hash.
+from the settlement address, and its TRX fee is on the settlement side. So the short
+answer is 2000 USDT in, 2000 USDT out, two hashes and two TRX fees — unless the
+sender's exchange deducts its own withdrawal fee from the amount, which is a separate
+matter and is the most common source of underpayment.
 
 Edges: minimum 1, maximum 50 000, tolerance 2 % one way, expiry fixed 4 hours,
 underpayment stays open as `wrong_amount_waiting` and can be topped up on the same

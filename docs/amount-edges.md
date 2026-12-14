@@ -10,7 +10,7 @@ What stays is the matching problem: this build has a single settlement address, 
 
 Practical consequences:
 
-- exchange fee may be taken from the amount — a 2000 USDT withdrawal that arrives as 1999 sits below the 2 % band only if the fee is small, otherwise it becomes `wrong_amount_waiting`;
+- exchange fee may be taken from the amount — 1999 arriving on a 2000 invoice is 0.05 %, comfortably inside the band, and settles short; only a fee above 40 USDT on a 2000 invoice reaches `wrong_amount_waiting`;
 - the timestamp of the withdrawal request is worth keeping, not just the hash;
 - with two invoices open at similar amounts the match is genuinely ambiguous — stagger the amounts or close one first.
 
@@ -53,3 +53,16 @@ To close such a case: find the transfer by the settlement address on a block exp
 Tokens arrive on the settlement address, not on the merchant's wallet, because the gateway holds the settlement side. The release to the merchant's own address is a separate transfer with its own hash. A finished order has two hashes — the payer's and the payout's — and the second is the one that proves the merchant was paid.
 
 That is the single largest structural difference from a plain transfer to your own wallet, and it is worth saying out loud: **the payer's hash proves the client paid, only the payout hash proves you were paid.**
+
+## Two facts the archive does not settle, said plainly
+
+**The expiry length in the exported data is three hours, not four.** Every fixture
+invoice runs `created_at` → `expired_at` at exactly 3 h, while the live card counts
+down from 4 h. The countdown is a client-side value; store `expired_at` from the
+record instead of computing `created_at + 4h`.
+
+**`merchant_amount` is not a constant percentage.** Across the fixtures the deduction
+is 2.00 %, 2.00 %, 3.00 % and 3.22 % — so read the recorded value, do not recompute a
+rate. On the payer side the invoice carries 0 %, and the archive does not say what the
+exporter's commission actually was; both statements are true and neither predicts the
+other.

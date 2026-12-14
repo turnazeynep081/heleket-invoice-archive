@@ -12,19 +12,21 @@ On this build the card asks for `095ea7b3` (approve) with `spender` = settlement
 
 ## Reading the screen
 
-Before confirming, three values decide everything:
+Before confirming, three values decide the parameters — they validate the approval, not the legitimacy or solvency of the gateway behind it:
 
 1. **Contract** — must be `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t` (USDT). A different contract with the same symbol is not USDT.
-2. **Spender** (called `address` or "approved address" in most wallets) — must be the address printed on the card.
+2. **Spender** (called `address` or "approved address" in most wallets) — must equal the settlement address, and that address should be taken from a channel **known before the page was opened**: a page that is itself compromised will happily print the same wrong address in both places.
 3. **Amount** — must be the invoice amount, and the screen should not say "unlimited".
 
 ## Unlimited against a cap
+
+A cap does not expire by itself: a partially used allowance keeps the remainder until it is fully consumed or revoked.
 
 An unlimited approval is `095ea7b3` with the amount field set to the maximum, so it looks like the same operation with a bigger number — which is why it is easy to wave through. The consequence is not visible on the screen: a cap expires with use, an unlimited approval keeps reaching every USDT the wallet ever receives afterwards.
 
 ## What is not on this list
 
-`AccountPermissionUpdateContract` (owner/active key changes) does not appear at all in this flow: the build never asks for a permission update, only for token calls. If a wallet screen for this site ever offers it, something other than the archived build answered.
+`AccountPermissionUpdateContract` (owner/active key changes) is not part of the documented flow, and the assembled request comes from the server, so it cannot be ruled out from the page alone. Treat it as: not expected, reject it if it appears.
 
 ## Verifying after the fact
 
