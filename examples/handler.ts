@@ -37,6 +37,12 @@ type HeleketEvent = {
   sign: string;
 };
 
+const INSERT_DELIVERY_SQL = `
+  insert into heleket_webhook_deliveries
+    (event_id, order_id, payment_status, is_final, txid, merchant_amount, sign, raw_body, delivered_at)
+  values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  on conflict (event_id, delivered_at) do nothing`;
+
 const INSERT_EVENT_SQL = `
   insert into heleket_webhook_events
     (event_id, order_id, payment_status, is_final, txid, merchant_amount, delivered_at)
@@ -95,6 +101,19 @@ function requireBoolean(value: unknown, field: string): boolean {
 }
 
 /**
+ * The envelope may repeat `event_id`; the signed copy is the authority.
+ * If both are present and differ, the delivery is ambiguous.
+ */
+function signed_event_id(payload: Record<string, unknown>, outer: Record<string, unknown>): string {
+  const inner = payload.event_id;
+  const wrapper = outer.event_id;
+  if (inner !== undefined && wrapper !== undefined && inner !== wrapper) {
+    throw new Error(`INVALID_EVENT: envelope event_id ${String(wrapper)} != signed ${String(inner)}`);
+  }
+  return requireString(inner ?? wrapper, "event_id");
+}
+
+/**
  * Parse the delivered body into an event, rejecting anything the signing path
  * cannot vouch for. Everything downstream uses this object only.
  */
@@ -113,7 +132,7 @@ export function parseEvent(rawBody: string): HeleketEvent {
     outer.payload && typeof outer.payload === "object" ? outer.payload : outer
   ) as Record<string, unknown>;
   return {
-    event_id: requireString(payload.event_id ?? outer.event_id, "event_id"),
+    event_id: signed_event_id(payload, outer),
     invoice_id: requireString(payload.invoice_id, "invoice_id"),
     order_id: requireString(payload.order_id, "order_id"),
     amount: requireString(payload.amount, "amount"),
@@ -165,7 +184,13 @@ export function onEvent(
   }
   if (!verifySign(e.sign, rawBody, apiKey)) return "skip";
 
-  // delivery history first: a crash after this point leaves a trace
+  // every arrival is kept verbatim first: a crash after this point leaves a trace,
+  // and a resend is preserved instead of collapsing into the first row
+  db.run(INSERT_DELIVERY_SQL, [
+    e.event_id, e.order_id, e.payment_status, e.is_final ? 1 : 0,
+    e.txid ?? null, e.merchant_amount ?? null, e.sign, rawBody, deliveredAt,
+  ]);
+  // normalised state, one row per event identity
   db.run(INSERT_EVENT_SQL, [
     e.event_id, e.order_id, e.payment_status, e.is_final ? 1 : 0,
     e.txid ?? null, e.merchant_amount ?? null, deliveredAt,

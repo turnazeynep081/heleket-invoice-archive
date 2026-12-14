@@ -49,6 +49,22 @@ class HandlerSchemaContract(unittest.TestCase):
         self.assertEqual(row["event_id"], "whe-1")
         self.assertTrue(row["delivered_at"])
 
+    def test_delivery_row_keeps_the_raw_body_and_signature(self):
+        """A resend must be storable and re-verifiable, not collapsed."""
+        sql = sql_constant("INSERT_DELIVERY_SQL")
+        self.db.execute(sql, [
+            "whe-1", "ORD-1", "paid", 1, None, None, "deadbeef", '{"a":1}', "2026-12-14T00:00:00Z",
+        ])
+        self.db.execute(sql, [
+            "whe-1", "ORD-1", "paid", 1, None, None, "deadbeef", '{"a":1}', "2026-12-14T00:00:20Z",
+        ])
+        rows = self.db.execute(
+            "select raw_body, sign, delivered_at from heleket_webhook_deliveries order by delivered_at"
+        ).fetchall()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["raw_body"], '{"a":1}')
+        self.assertEqual(rows[0]["sign"], "deadbeef")
+
     def test_claim_then_done_and_the_resume_list(self):
         self.insert_event()
         self.db.execute(sql_constant("CLAIM_SQL"), ["ORD-1"])

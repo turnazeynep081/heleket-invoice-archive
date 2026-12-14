@@ -13,6 +13,22 @@ create table heleket_webhook_events (
 
 create index heleket_webhook_events_order on heleket_webhook_events (order_id);
 
+-- Every arrival, verbatim. A resend keeps its own row here even though the
+-- normalised table above holds one row per event identity, so a delivery can be
+-- re-verified and conflicting content can be compared after the fact.
+create table heleket_webhook_deliveries (
+  event_id        text not null,
+  order_id        text not null,
+  payment_status  text not null,
+  is_final        integer not null check (is_final in (0, 1)),
+  txid            text,
+  merchant_amount text,
+  sign            text not null,
+  raw_body        text not null,
+  delivered_at    text not null default (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  primary key (event_id, delivered_at)
+);
+
 create table heleket_fulfilment (
   order_id     text not null primary key check (length(trim(order_id)) > 0),
   state        text not null default 'claimed' check (state in ('claimed', 'done')),

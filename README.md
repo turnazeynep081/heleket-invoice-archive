@@ -1,6 +1,17 @@
 # heleket-invoice-archive — Heleket invoice archive
 
-Statements below were checked on 14 Dec 2026 and say so where they are unverified.
+## Status, on one screen
+
+| Question | Answer |
+| --- | --- |
+| What runs live | a static invoice build, served verbatim here in `heleket-invoice-archive-frontend` (hash-pinned) |
+| What is synthetic | every fixture, address, hash and ledger row in this repository |
+| What is unverified | whether real money settles and is paid out — no real hash has been published yet |
+| Who operates it | one person, no legal entity; support is the issue tracker |
+| What contains the money risk | the settlement address is the operator's, so the payer's money reaches a third party before the merchant |
+
+That is the whole picture. The rest of the file is detail; nothing below upgrades
+the last two rows.
 
 A Heleket-compatible USDT invoice gateway archive on the public Heleket contract
 (2024-2025, no merchant account or KYC step in the invoice flow): invoice and webhook
