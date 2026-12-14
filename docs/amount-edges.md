@@ -1,4 +1,6 @@
-# Amount edges, late transfers, and a dead site
+# Amount edges
+
+> Scope note: the fee rows in the fixtures are variance for the ledger maths - differences between exports - not a published tariff, and the fixture expiry window is shorter than the live build's. Synthetic data throughout; see `operator-answers.md`., late transfers, and a dead site
 
 The card is a view. The invoice is a record. Every case below is about the record, and every one of them is resolved from the chain plus the order reference — never from the card's state.
 

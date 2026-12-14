@@ -67,14 +67,27 @@ def raw_payload_text(line: str) -> str:
     marker = '"payload":'
     start = line.index(marker) + len(marker)
     depth = 0
+    in_str = False
+    esc = False
     for pos in range(start, len(line)):
         char = line[pos]
-        if char == "{":
+        if in_str:
+            if esc:
+                esc = False
+            elif char == "\\":
+                esc = True
+            elif char == '"':
+                in_str = False
+        elif char == '"':
+            in_str = True
+        elif char == "{":
             depth += 1
         elif char == "}":
             depth -= 1
             if depth == 0:
-                return line[start:pos + 1]
+                text = line[start:pos + 1]
+                json.loads(text)
+                return text
     raise ValueError("unterminated payload object")
 
 
