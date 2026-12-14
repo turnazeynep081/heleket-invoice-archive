@@ -58,7 +58,15 @@ one self-contained document, no build step, plus a note on the API calls it
 makes and the wallet methods it requests (a connect message signature, then a
 capped approve for the settlement step).
 
-### Who runs the instance, and where support happens
+### The five questions, answered in writing
+
+Exchange withdrawals, the exact calls a wallet connection produces, what actually
+arrives on a payout, who holds the settlement key, and which published code is the
+running code: [docs/operator-answers.md](docs/operator-answers.md). The last one
+says openly that no real hash has been published yet, and what changes when the
+first one exists.
+
+## Who runs the instance, and where support happens
 
 One person, not a company: an independent contractor in Istanbul keeps the
 instance after the engagement ended, under the same handle as the archive
