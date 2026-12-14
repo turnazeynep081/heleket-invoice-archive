@@ -80,3 +80,7 @@ the script is self-contained:
 
 See also [webhook-events.md](webhook-events.md) and
 [../SCOPE.md](../SCOPE.md).
+
+## When the amount or the moment is wrong
+
+Underpayment, overpayment, a late transfer and a dead site: see [amount-edges.md](amount-edges.md).
