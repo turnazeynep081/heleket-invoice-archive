@@ -1,38 +1,39 @@
 {
   "gateway": "https://heleket-invoice-archive.net/?mode=admin",
-  "source": "docs/invoice-flow.md and docs/webhook-events.md (archive repository)",
+  "source": "get_payment_statuses in https://github.com/turnazeynep081/heleket-invoice-mcp (the same list ships in mcp-check)",
   "payment_statuses": {
+    "wait": {
+      "meaning": "invoice created; waiting for the customer's payment",
+      "final": false
+    },
     "process": {
-      "meaning": "invoice created, waiting for the payer",
+      "meaning": "payment seen on chain; waiting for confirmations",
       "final": false
     },
     "check": {
-      "meaning": "the gateway is confirming the transfer",
+      "meaning": "confirmations in progress; funds not credited yet",
       "final": false
     },
+    "wrong_amount_waiting": {
+      "meaning": "a transfer arrived but not in the invoiced amount; the difference is unresolved",
+      "final": false,
+      "note": "a parked state, not a failed one: it waits for a correcting transfer, a refund of the difference or a cancellation, and none of the three happens on its own; the 2024 status set has no branch for it"
+    },
     "paid": {
-      "meaning": "signed event says paid — an assertion, not proof",
+      "meaning": "payment confirmed and credited",
       "final": true,
-      "note": "fulfilment waits for a heleket_verified_payments row; see docs/integration-limits.md"
+      "note": "is_final alone means finished, not successful; success requires payment_status == \"paid\" and is_final: true"
     },
     "fail": {
-      "meaning": "transfer not confirmed in time",
+      "meaning": "payment failed; txid may be absent (the chain transaction dropped)",
       "final": true
     },
     "cancel": {
-      "meaning": "invoice cancelled / expired without payment",
+      "meaning": "payment cancelled, for example underpaid or expired",
       "final": true
     },
     "system_fail": {
-      "meaning": "gateway-side failure, retry or manual review",
-      "final": true
-    },
-    "wrong_amount_waiting": {
-      "meaning": "amount arrived below the invoice, top-up on the same invoice",
-      "final": false
-    },
-    "paid_over": {
-      "meaning": "amount arrived above the invoice, excess needs a manual return",
+      "meaning": "provider-side failure; retry or treat as not paid",
       "final": true
     }
   },
@@ -48,6 +49,8 @@
   "deduplication": "order_id, not event_id",
   "invoice_expiry": "4 hours from the token",
   "links": {
+    "status tool": "https://github.com/turnazeynep081/heleket-invoice-mcp",
+    "status page": "https://turnazeynep081.github.io/heleket-invoice-archive-docs/mcp.html",
     "verify a payment": "https://turnazeynep081.github.io/heleket-invoice-archive-docs/verify-payment.html",
     "link token format": "https://turnazeynep081.github.io/heleket-invoice-archive-docs/link-format.html"
   }
