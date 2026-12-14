@@ -46,8 +46,12 @@ the incoming hash with the To field checked is the payment's proof; the merchant
 binding is the order reference the merchant keeps. Status vocabulary:
 https://turnazeynep081.github.io/heleket-invoice-archive-docs/payment-statuses.json
 The payer side is mobile-first: hand the link to the phone that will pay — card, timer and wallet hand-off are the mobile surface; desktop is for docs.
-If the card shows $52.49 with a ~24-hour countdown, no settlement address, and your token
-appears ignored — that is the CDN's cached root snapshot, not the application. Reload from
+If the card shows $52.49 with a ~24-hour countdown, no settlement address, the old "We cover
+the network fee" badge, and your token appears ignored — that is the CDN's cached root
+snapshot, not the application. It can answer 200 on any URL, including your own token, and
+intermittently between requests. Reload from a residential browser, or use the mirror. Two
+independent reviewers hit it on 14 Dec 2026; the same token opened from a normal browser
+rendered the correct amount with the settlement address printed. Reload from
 a browser, or use the mirror. A crafted token renders correctly on the live card (verified
 14 Dec 2026: `1.00` token → $1.00, settlement printed).
 Objection handling: if the payer reports a suspicious or unclear request in a DESKTOP wallet,
