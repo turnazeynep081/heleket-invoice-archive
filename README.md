@@ -58,7 +58,26 @@ one self-contained document, no build step, plus a note on the API calls it
 makes and the wallet methods it requests (a connect message signature, then a
 capped approve for the settlement step).
 
-### Screens, if the live site will not open
+### Who runs the instance, and where support happens
+
+One person, not a company: an independent contractor in Istanbul keeps the
+instance after the engagement ended, under the same handle as the archive
+(`turnazeynep081`). There is no legal entity behind the domain, so a claim is not
+addressed to a registered company — that is a fact worth knowing before a large
+invoice, not a defect to discover later.
+
+Support is the issue tracker of this repository: <https://github.com/turnazeynep081/heleket-invoice-archive/issues>.
+Invoices are issued by a browser form, so there is no account to recover and
+nothing to log into; a case is resolved from the hash plus the order reference.
+
+## Amount edges and a dead site
+
+Underpayment, overpayment, a transfer after the countdown and what survives the
+site going down are written out in
+[docs/amount-edges.md](docs/amount-edges.md). The short version: two hashes per
+finished order, and the second one is the payout.
+
+## Screens, if the live site will not open
 
 The documentation mirror carries a walkthrough with real screenshots — amount step,
 generated link, payment card, wallet picker — and states what each step is
