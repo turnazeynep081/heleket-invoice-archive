@@ -65,6 +65,8 @@ const STUCK_SQL = `
 
 const EVENT_STATE_SQL = `select payment_status, is_final from heleket_webhook_events where event_id = ?`;
 
+const VERIFIED_SQL = `select order_id from heleket_verified_payments where order_id = ? and payer_txid = ?`;
+
 const FULFIL_STATUSES = new Set(["paid", "paid_over"]);
 const PARK_STATUSES = new Set(["wrong_amount_waiting", "wrong_amount", "locked"]);
 const TERMINAL_OR_TRANSIENT = new Set([
@@ -162,7 +164,7 @@ function financialMismatch(e: HeleketEvent, inv: ExpectedInvoice): string | null
   return null;
 }
 
-export type Decision = "fulfil" | "skip" | "park" | "conflict";
+export type Decision = "fulfil" | "skip" | "park" | "conflict" | "awaiting_verification";
 
 /**
  * @param rawBody     body exactly as received, before any JSON parser touches it
@@ -210,6 +212,12 @@ export function onEvent(
 
   const mismatch = financialMismatch(e, expected);
   if (mismatch) return "park";
+
+  // a signed paid event is an assertion, not proof: it must match an
+  // independently verified payment row before anything is fulfilled
+  if (!e.txid || !db.run(VERIFIED_SQL, [e.order_id, e.txid]).rows?.length) {
+    return "awaiting_verification";
+  }
 
   return db.run(CLAIM_SQL, [e.order_id]).changes ? "fulfil" : "skip";
 }

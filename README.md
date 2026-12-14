@@ -71,6 +71,10 @@ one self-contained document, no build step, plus a note on the API calls it
 makes and the wallet methods it requests (a connect message signature, then a
 capped approve for the settlement step).
 
+### Where an integration breaks
+
+[docs/integration-limits.md](docs/integration-limits.md) — the failure list on real traffic, and the one architectural change taken from it: a `verified_payments` row is now required before goods are released, because a signed `paid` is an assertion, not proof.
+
 ### The five questions, answered in writing
 
 Exchange withdrawals, the exact calls a wallet connection produces, what actually

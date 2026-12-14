@@ -65,6 +65,23 @@ class HandlerSchemaContract(unittest.TestCase):
         self.assertEqual(rows[0]["raw_body"], '{"a":1}')
         self.assertEqual(rows[0]["sign"], "deadbeef")
 
+    def test_verified_payment_gate(self):
+        """paid + is_final alone must not be enough: a verified row is required."""
+        self.db.execute(
+            "insert into heleket_verified_payments (order_id, payer_txid) values ('ORD-1', ?)",
+            ["a" * 64],
+        )
+        hit = self.db.execute(sql_constant("VERIFIED_SQL"), ["ORD-1", "a" * 64]).fetchall()
+        miss = self.db.execute(sql_constant("VERIFIED_SQL"), ["ORD-1", "b" * 64]).fetchall()
+        self.assertEqual(len(hit), 1)
+        self.assertEqual(len(miss), 0)
+
+    def test_attempts_and_last_error_exist_for_the_worker(self):
+        self.db.execute("insert into heleket_fulfilment (order_id) values ('ORD-1')")
+        self.db.execute("update heleket_fulfilment set attempts = attempts + 1, last_error = ? where order_id = 'ORD-1'", ["boom"])
+        row = self.db.execute("select attempts, last_error from heleket_fulfilment where order_id = 'ORD-1'").fetchone()
+        self.assertEqual((row["attempts"], row["last_error"]), (1, "boom"))
+
     def test_claim_then_done_and_the_resume_list(self):
         self.insert_event()
         self.db.execute(sql_constant("CLAIM_SQL"), ["ORD-1"])

@@ -29,11 +29,22 @@ create table heleket_webhook_deliveries (
   primary key (event_id, delivered_at)
 );
 
+-- Filled by a trusted verification process, never by the public webhook path.
+-- A signed `paid` event is an assertion; this row is the independent confirmation.
+create table heleket_verified_payments (
+  order_id   text not null primary key,
+  payer_txid text not null unique,
+  payout_txid text unique,
+  verified_at text not null default (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
 create table heleket_fulfilment (
   order_id     text not null primary key check (length(trim(order_id)) > 0),
   state        text not null default 'claimed' check (state in ('claimed', 'done')),
   claimed_at   text not null default (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   fulfilled_at text,
+  attempts     integer not null default 0,
+  last_error   text,
   -- 'done' means the goods are out, so it must carry the time it happened
   check (state = 'claimed' or fulfilled_at is not null)
 );
