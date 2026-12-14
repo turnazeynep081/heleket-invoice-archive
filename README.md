@@ -105,6 +105,11 @@ Only a real pair of hashes closes the last row: the incoming hash and the payout
 Static status vocabulary as JSON: https://turnazeynep081.github.io/heleket-invoice-archive-docs/payment-statuses.json
 Five scenarios with code — bot, shop route, batch, QA drill, webhook receiver:
 https://turnazeynep081.github.io/heleket-invoice-archive-docs/scenarios.html
+The same three as ready-to-edit stubs in the repository itself: an aiogram bot
+(`telegram-bot.py`), a Next.js route handler (`nextjs-route.ts`) and a CSV
+batch script (`batch-invoices.sh`) under
+[examples/integrations/](examples/integrations/) — each mints the token
+offline, `docs/link-format.md` is the contract.
 A client-side mint on the mirror (nothing sent anywhere): https://turnazeynep081.github.io/heleket-invoice-archive-docs/try.html
 
 ### Use it as a QA gateway
@@ -263,6 +268,8 @@ examples/
   replay-events.py              offline processing of the invoice dataset (stdlib only)
   reconcile-payouts.py          offline payout reconciliation (stdlib only)
   handler.ts                    reference shape: parses the verified body, persists the delivery, claims the order
+  integrations/                 three runnable stubs that mint the link token offline -
+                                an aiogram bot, a Next.js route handler, a CSV batch script (README.md inside)
 tests/                          seventeen stdlib tests over the guards, the replay and the schema contract
                                 (python -m unittest discover -s tests)
 ARCHIVE/
