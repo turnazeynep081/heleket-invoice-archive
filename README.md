@@ -67,6 +67,18 @@ payout side of the same contract (`status` in `process`, `check`, `paid`,
 `fail`, `cancel`, `system_fail`, repeated `order_id` returning the
 existing payout).
 
+### The whole path, button by button
+
+1. Open `https://heleket-invoice-archive.net/?mode=admin`, type the amount, press **Generate link**, copy the URL.
+2. Open the link on the phone that will pay. The card shows the amount, USDT, TRON (TRC-20) and a four-hour countdown.
+3. **Receive** → the wallet picker opens. Choose the wallet.
+4. The wallet first asks for a **message signature** (`tron_signMessage` on TRON, `personal_sign` on EVM): no gas, nothing moves, it proves the address.
+5. Then the **approve** — selector `095ea7b3` on the USDT contract `TR7NHq…`, spender = the settlement address printed on the card, cap = the invoice amount. Read three values on the screen: contract, spender, cap. Anything else — reject.
+6. No seed phrase is ever requested and no account-permission update appears; the gateway does the pull itself, within the cap, after the approval.
+7. Check the payment by hash afterwards — `docs/verify-payment.md`.
+
+Nothing here asks the payer to trust the page blindly: the wallet screen is the authority on what is being signed. Details: `docs/transaction-methods.md`, `docs/payment-mechanics.html` on the mirror.
+
 ### Screens, if the live fetch is blocked
 
 Raw image files next to this README, so no CDN is involved in reading them:
