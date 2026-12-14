@@ -202,6 +202,11 @@ no account are involved. The invoice page is therefore the record of the
 invoice — verifiable by contract, network and amount against the chain, not
 by a lookup in an official cabinet.
 
+## Documentation wiki
+
+Reference pages for the archived build (statuses, link format, webhook
+deliveries, reconciliation, vetting checklist): <https://github.com/turnazeynep081/heleket-invoice-archive/wiki>.
+
 ## Is the gateway still online
 
 A question that deserves its own line, because it is the first one asked: yes, the
