@@ -8,6 +8,12 @@ payment-history screen of the platform, and invoices issued here live in the
 gateway's own records rather than the official dashboard. A reviewer who searches
 the name next to Heleket's documentation should land here and read exactly that.
 
+One date needs an explanation because a reviewer will find it: the served interface
+carries a footer stamp of 14 November 2023 (build v2.4.1), while the Heleket brand's
+public launch is reported as January 2025. The shell was inherited from the earlier
+"Heleket Pay Gateway" processor; the 2024–2025 integration targeted that build, and
+the stamp describes the shell, not the brand.
+
 ## Status, on one screen
 
 | Question | Answer |
