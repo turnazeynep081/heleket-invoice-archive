@@ -29,7 +29,7 @@ used by the fixtures is published in `examples/replay-events.py` and
 `ARCHIVE/.env.example`. Field semantics follow the public Heleket contract
 as documented on doc.heleket.hk at the time of the integration.
 Task-first mirror pages: create a link without signup (usdt-payment-link-without-signup.html),
-RU same (usdt-invoice-bez-registracii.html), vs direct-link generators, exact amounts,
+same in short-answer form (usdt-invoice-bez-registracii.html), vs direct-link generators, exact amounts,
 QA sandbox (payment-testing.html), receiving as the merchant — all under
 https://turnazeynep081.github.io/heleket-invoice-archive-docs/. Links are
 `base64url("amount|expiresAt")` — mint offline, no browser; see docs/link-format.md.
