@@ -216,7 +216,12 @@ The instance sits behind a managed CDN. A browser gets through; plain
 command-line fetches from datacenter address ranges are answered with the
 CDN block page (403) instead of the application, so a 403 from a
 script or CI job does not mean the instance is down. Checked 13 Dec 2026:
-a browser reaches the invoice page from the block page's own host range.
+a browser reaches the invoice page from the block page's own host range. Symptom of the cached snapshot (it can also
+answer 200): the card shows the default $52.49 with a ~24-hour countdown and no
+settlement address, and any token in the URL appears ignored. If you see that
+combination, you are reading the cache, not the application — reload from the
+browser, or work from the mirror. Verified 14 Dec 2026: a crafted `1.00` token
+opened in a browser renders $1.00 with the settlement address printed.
 
 ## Repository layout
 
