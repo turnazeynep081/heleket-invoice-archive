@@ -84,3 +84,10 @@ See also [webhook-events.md](webhook-events.md) and
 ## When the amount or the moment is wrong
 
 Underpayment, overpayment, a late transfer and a dead site: see [amount-edges.md](amount-edges.md).
+## Reopening a stale link
+
+A link opened after its expiry does not park on `00:00:00`: the client re-creates the
+four-hour window locally and marks the document `data-link-expired`. The countdown on
+screen is therefore always live, and the re-armed window is a client courtesy — the
+authority on whether a payment is late is the expiry encoded in the token plus the arrival
+in the explorer, not the clock on the card.

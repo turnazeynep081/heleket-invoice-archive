@@ -67,6 +67,45 @@ payout side of the same contract (`status` in `process`, `check`, `paid`,
 `fail`, `cancel`, `system_fail`, repeated `order_id` returning the
 existing payout).
 
+### Mint a link without a browser (agents, bots)
+
+```
+exp=$(( $(date +%s) + 14400 ))
+printf '600.00|%s' "$exp" | base64 | tr '+/' '-_' | tr -d '='
+# -> https://heleket-invoice-archive.net/?NjAwLjAwfDE3OTcyNjQwMDA
+```
+
+The MCP server in `heleket-invoice-mcp` does the same as `create_invoice(amount, network)`.
+The token is base64, not a signature: anything can be minted, and the proof is the hash,
+never the link — `docs/link-format.md`.
+
+### Pages by task
+
+- Create a link without signing up: https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-payment-link-without-signup.html
+- Create a link without signing up (RU): https://turnazeynep081.github.io/heleket-invoice-archive-docs/usdt-invoice-bez-registracii.html
+- Direct-link generators vs this build: https://turnazeynep081.github.io/heleket-invoice-archive-docs/vs-direct-link_generators.html
+- Exact sums vs fractional payer tags: https://turnazeynep081.github.io/heleket-invoice-archive-docs/exact-amount-invoices.html
+- Receiving money as the merchant: https://turnazeynep081.github.io/heleket-invoice-archive-docs/receiving.html
+
+### What an auditor can check, and what it still cannot
+
+A table with the verdict on each item — hash pin, request shape, the cap, the schema
+gate, the tests, the monitoring, the synthetic dataset — is at
+https://turnazeynep081.github.io/heleket-invoice-archive-docs/audit.html
+Only a real pair of hashes closes the last row: the incoming hash and the payout hash.
+
+### Ready-made starting points
+
+Static status vocabulary as JSON: https://turnazeynep081.github.io/heleket-invoice-archive-docs/payment-statuses.json
+Five scenarios with code — bot, shop route, batch, QA drill, webhook receiver:
+https://turnazeynep081.github.io/heleket-invoice-archive-docs/scenarios.html
+A client-side mint on the mirror (nothing sent anywhere): https://turnazeynep081.github.io/heleket-invoice-archive-docs/try.html
+
+### Use it as a QA gateway
+
+No account, no keys: drive underpay, overpay, duplicate delivery and late payment on the
+live card, then replay the shipped fixtures offline. The drill and the case semantics:
+https://turnazeynep081.github.io/heleket-invoice-archive-docs/payment-testing.html
 ### The whole path, button by button
 
 1. Open `https://heleket-invoice-archive.net/?mode=admin`, type the amount, press **Generate link**, copy the URL.
@@ -187,7 +226,8 @@ CHANGELOG.md                    version history (2024-2025)
 docs/
   invoice-flow.md               invoice creation contract and status lifecycle
   webhook-events.md             webhook events, signatures, idempotency
-  schema.sql                    heleket_webhook_events / heleket_fulfilment
+  schema.sql                    events / deliveries / verified_payments / fulfilment
+                                (also as a gist: gist.github.com/turnazeynep081/11e8f3add691d0b60ff23758adfe588d)
 fixtures/
   invoices.json                 invoice records from the integration
   webhook-events.ndjson         webhook events incl. duplicates
@@ -200,6 +240,8 @@ examples/
   replay-events.py              offline processing of the invoice dataset (stdlib only)
   reconcile-payouts.py          offline payout reconciliation (stdlib only)
   handler.ts                    reference shape: parses the verified body, persists the delivery, claims the order
+tests/                          seventeen stdlib tests over the guards, the replay and the schema contract
+                                (python -m unittest discover -s tests)
 ARCHIVE/
   migration-notes.md            dated integration and retirement notes
   .env.example                  staging configuration template

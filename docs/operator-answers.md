@@ -1,4 +1,4 @@
-# Operator answers — the five questions worth asking
+# Operator answers — the six questions worth asking
 
 Written to be answered in writing rather than in assurances. Answers describe the
 instance as it behaves today; where something is not established, that is what the
@@ -42,7 +42,7 @@ Then the payout: the merchant states an address, the release is a second transfe
 from the settlement address, and its TRX fee is on the settlement side. So the short
 answer is 2000 USDT in, 2000 USDT out, two hashes and two TRX fees — unless the
 sender's exchange deducts its own withdrawal fee from the amount, which is a separate
-matter and is the most common source of underpayment.
+matter and is the most common source of underpayment. The release therefore matches what *arrived*, not the number printed on the invoice: 2000 in, 2000 out holds only while the exchange does not shave the sum.
 
 Edges: minimum 1, maximum 50 000, tolerance 2 % one way, expiry fixed 4 hours,
 underpayment stays open as `wrong_amount_waiting` and can be topped up on the same
@@ -81,9 +81,14 @@ The split, said out loud:
 | `examples/replay-events.py`, `reconcile-payouts.py` | no — offline reference over the exported dataset |
 | `examples/handler.ts`, `docs/schema.sql` | no — the server-side shape, not the deployed server |
 
-And when the first real payment happens, the two things that will be published are
-the incoming hash and the payout hash, tied to the order reference — the pair that
-the current absence of stubs a reviewer's table.
+
+A note on tense, because a careful reader will catch it: the README says the processing
+history reaches back to 2024, and this file speaks about the first published pair in
+the future tense. Both are true and they are not the same claim — the history predates
+the publication of this repository, and what is pending is the publication standard,
+not the activity. The pair that will be published is the incoming hash and the payout
+hash, tied to the order reference: exactly the two rows a reviewer's table marks as
+absent today.
 
 ## 6. Why is it free — who pays for the infrastructure?
 

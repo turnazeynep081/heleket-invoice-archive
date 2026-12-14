@@ -31,3 +31,12 @@ An unlimited approval is `095ea7b3` with the amount field set to the maximum, so
 ## Verifying after the fact
 
 TRONSCAN → the address → **Approvals** lists every live allowance with spender, token and amount. Setting one back to 0 revokes it in one transaction, and works even when the original page is long gone.
+## What the approve does not fix
+
+`approve` binds a spender and a ceiling — it does **not** name the final recipient.
+The spender chooses the destination inside the later `transferFrom`, so a capped approval
+still leaves one degree of freedom: the pull can go anywhere the spender wants. Three things
+close the gap in practice: the spender field is the address printed on the card, the ceiling
+equals the invoice amount, and the resulting `transferFrom` is read in the explorer afterwards
+with the `To` field checked. Also: the four-hour invoice expiry does not revoke a granted
+allowance — it persists until used or reset.
