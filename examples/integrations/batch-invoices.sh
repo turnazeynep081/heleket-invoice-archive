@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # Mint a batch of invoice links from a CSV and write an order log - no API
 # calls, no key: the token is base64url("<amount>|<expiresAt>") minted
-# locally; the format and its rules are in docs/link-format.md.
-#
-# Input CSV, no header: order_id,amount - amounts follow the page's rules
-# (two decimals, minimum 1, maximum 50000).
+# locally (docs/link-format.md). Input CSV, no header: order_id,amount,
+# amounts follow the page's rules (two decimals, 1..50000).
 #
 # Usage: ./batch-invoices.sh orders.csv
 set -euo pipefail
