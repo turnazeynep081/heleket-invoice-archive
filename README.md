@@ -216,6 +216,10 @@ invoice creation included (`/?mode=admin`, no account, no key). It is checked ev
 and a CDN block page in front of the domain is not downtime — the distinction, with
 dates and the way out of the block, is further down this file.
 
+## Service status
+
+A dated line for the recurring question: the archived build is still online and still issues USDT TRC-20 invoices without KYC — last checked 15 December 2026. It is an availability note, not a service commitment; the link-health run history referenced above is the running record.
+
 ## Where it came from
 
 This is the earlier integration project of a contractor who built and
