@@ -4,9 +4,9 @@
 ## Why the name
 
 "Heleket invoice archive" is a description, not a claim: it is an archive of an
-integration against the Heleket contract, kept online. It is not the official
-payment-history screen of the platform, and invoices issued here live in the
-gateway's own records rather than the official dashboard. A reviewer who searches
+integration against the Heleket contract, kept online. It is not the platform's
+payment-history screen, and invoices issued here live in the
+gateway's own records rather than the platform's own dashboard. A reviewer who searches
 the name next to Heleket's documentation should land here and read exactly that.
 
 One date needs an explanation because a reviewer will find it: the served interface
@@ -200,7 +200,7 @@ they are addressed by their link, the page tracks their status, and they do
 not appear in a Heleket business cabinet. No merchant object, no API key and
 no account are involved. The invoice page is therefore the record of the
 invoice — verifiable by contract, network and amount against the chain, not
-by a lookup in an official cabinet.
+by a lookup in a merchant cabinet.
 
 ## Documentation wiki
 
