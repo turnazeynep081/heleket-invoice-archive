@@ -21,7 +21,7 @@ the stamp describes the shell, not the brand.
 | --- | --- |
 | What runs live | a static invoice build, served verbatim here in `heleket-invoice-archive-frontend` (hash-pinned) |
 | What is synthetic | every fixture, address, hash and ledger row in this repository |
-| What is unverified | whether real money settles and is paid out — no real hash has been published yet |
+| What is unverified | whether real money settles and is paid out — no real hash has been published yet — a stated boundary of the archive, not a hidden gap |
 | Who operates it | one person, no legal entity; support is the issue tracker |
 | What contains the money risk | the settlement address is the operator's, so the payer's money reaches a third party before the merchant |
 
