@@ -378,6 +378,7 @@ of this repository.
   reconciliation methodology: `order_id` as the key, `is_final`/`txid`
   semantics, `merchant_amount` as the net debit, the three discrepancy
   classes in `payouts/ledger.csv`.
+- [Landing notes](https://turnazeynep081.github.io/heleket-invoice-archive-docs/landings/) — one-page notes on payment links for chat, invoice status tracking, webhook replay, payout reconciliation, gateway vetting, no KYC and legacy availability.
 
 ## Status
 
