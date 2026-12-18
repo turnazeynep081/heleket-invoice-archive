@@ -21,7 +21,7 @@ the stamp describes the shell, not the brand.
 | --- | --- |
 | What runs live | a static invoice build, served verbatim here in `heleket-invoice-archive-frontend` (hash-pinned) |
 | What is synthetic | every fixture, address, hash and ledger row in this repository |
-| What is unverified | whether real money settles and is paid out — no real hash has been published yet — a stated boundary of the archive, not a hidden gap |
+| What is unverified | the payout leg — the printed settlement address has live incoming USDT transfers on TRONSCAN (558 incoming from 103 senders since 3 July 2026); no payout hash has been published yet |
 | Who operates it | one person, no legal entity; support is the issue tracker |
 | What contains the money risk | the settlement address is the operator's, so the payer's money reaches a third party before the merchant |
 
@@ -159,7 +159,7 @@ capped approve for the settlement step).
 Exchange withdrawals, the exact calls a wallet connection produces, what actually
 arrives on a payout, who holds the settlement key, and which published code is the
 running code: [docs/operator-answers.md](docs/operator-answers.md). The last one
-says openly that no real hash has been published yet, and what changes when the
+says openly that the payout hash is not published yet, and what changes when the
 first one exists.
 
 ## Who runs the instance, and where support happens

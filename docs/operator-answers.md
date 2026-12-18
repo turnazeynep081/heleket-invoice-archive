@@ -64,8 +64,12 @@ documents; the invoice flow itself never does — there is no account behind it.
 
 ## 5. Where are the real hashes, and which of the published code runs live?
 
-Honest state as of 14 December 2026: the fixtures are synthetic, and no real
-transaction has been published yet.
+Honest state as of 18 December 2026: the fixtures remain synthetic, and the
+printed settlement address
+`TLsjYrqXhWfZVpi4kjgdjVXXzqsXAnmi3V` has a live on-chain record — 558 incoming
+USDT transfers from 103 distinct senders, first on 3 July 2026, latest on
+18 December 2026, readable on TRONSCAN. What is still missing is the three-row
+cycle for one order: approve, incoming, payout.
 
 What is verifiable today is narrower but exact: the **served document is published
 verbatim** in `heleket-invoice-archive-frontend`, and a `sha256` of the file answers
