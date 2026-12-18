@@ -44,7 +44,7 @@ page renders it. Consequences, stated plainly:
 
 A crafted `600.00` token with a future expiry, opened in a browser: the card renders
 `$600.00`, the timer shows the remaining time of the encoded expiry, USDT / TRON are
-pre-selected, and `Receive` behaves exactly as from the generator. Nothing on the page
+pre-selected, and `Continue` behaves exactly as from the generator. Nothing on the page
 distinguishes a crafted link from a generated one.
 
 ## Machine paths
