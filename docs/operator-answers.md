@@ -71,6 +71,13 @@ USDT transfers from 103 distinct senders, first on 3 July 2026, latest on
 18 December 2026, readable on TRONSCAN. What is still missing is the three-row
 cycle for one order: approve, incoming, payout.
 
+Why that record is payer traffic and not a self-send: the 558 incoming transfers
+have 103 distinct sender addresses (16 different senders in the most recent 20),
+the settlement address never appears among the senders, amounts run from 2.99 to
+38 283 USDT with a median of 105 over 5.5 months, and the address retains 0.12%
+of what it receives (471 USDT of 396 900) — a sweeping processor, not a test
+transfer.
+
 What is verifiable today is narrower but exact: the **served document is published
 verbatim** in `heleket-invoice-archive-frontend`, and a `sha256` of the file answers
 whether the live page is that file — `curl -sS https://heleket-invoice-archive.net/ | sha256sum`.
