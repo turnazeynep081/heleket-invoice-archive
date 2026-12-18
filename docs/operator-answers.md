@@ -66,10 +66,11 @@ documents; the invoice flow itself never does — there is no account behind it.
 
 Honest state as of 18 December 2026: the fixtures remain synthetic, and the
 printed settlement address
-`TLsjYrqXhWfZVpi4kjgdjVXXzqsXAnmi3V` has a live on-chain record — 558 incoming
-USDT transfers from 103 distinct senders, first on 3 July 2026, latest on
-18 December 2026, readable on TRONSCAN. What is still missing is the three-row
-cycle for one order: approve, incoming, payout.
+`TLsjYrqXhWfZVpi4kjgdjVXXzqsXAnmi3V` is the gateway's own intake address with a
+live on-chain record — 558 incoming USDT payments from 103 distinct payer
+senders, first on 3 July 2026, latest on 18 December 2026, readable on
+TRONSCAN. What is still missing is the published three-row cycle for one order:
+approve, incoming, payout.
 
 Why that record is payer traffic and not a self-send: the 558 incoming transfers
 have 103 distinct sender addresses (16 different senders in the most recent 20),

@@ -20,8 +20,8 @@ the stamp describes the shell, not the brand.
 | Question | Answer |
 | --- | --- |
 | What runs live | a static invoice build, served verbatim here in `heleket-invoice-archive-frontend` (hash-pinned) |
-| What is synthetic | every fixture, address, hash and ledger row in this repository |
-| What is unverified | the payout leg — the printed settlement address has live incoming USDT transfers on TRONSCAN (558 incoming from 103 senders since 3 July 2026); no payout hash has been published yet |
+| What is synthetic | every fixture, hash and ledger row in this repository; the printed settlement address itself is real — its intake is live on TRONSCAN (next row) |
+| What is unverified | the payout leg — the settlement address printed on the card has a live incoming record on TRONSCAN (558 incoming USDT transfers from 103 senders since 3 July 2026, payments received by the gateway); no payout hash has been published yet |
 | Who operates it | one person, no legal entity; support is the issue tracker |
 | What contains the money risk | the settlement address is the operator's, so the payer's money reaches a third party before the merchant |
 
