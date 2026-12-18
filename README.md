@@ -122,9 +122,9 @@ and replay. The drill and the case semantics:
 https://turnazeynep081.github.io/heleket-invoice-archive-docs/payment-testing.html
 ### The whole path, button by button
 
-1. Open `https://heleket-invoice-archive.net/?mode=admin`, type the amount, press **Generate link**, copy the URL.
+1. Open `https://heleket-invoice-archive.net/?mode=admin`, type the amount, press **Generate link**, take the URL with **Copy link**.
 2. Open the link on the phone that will pay. The card shows the amount, USDT, TRON (TRC-20) and a four-hour countdown.
-3. **Receive** → the wallet picker opens. Choose the wallet.
+3. **Continue** → the wallet picker opens on **Choose a network**, then **Choose a wallet**, then **Open Wallet**. On a desktop browser the build shows no connect button; the QR hand-off block captioned **Continue on the phone that will pay** takes its place.
 4. The wallet first asks for a **message signature** (`tron_signMessage` on TRON, `personal_sign` on EVM): no gas, nothing moves, it proves the address.
 5. Then the **approve** — selector `095ea7b3` on the USDT contract `TR7NHq…`, spender = the settlement address printed on the card, cap = the invoice amount. Read three values on the screen: contract, spender, cap. Anything else — reject.
 6. No seed phrase is ever requested and no account-permission update appears; the gateway does the pull itself after the approval. The frontend does not re-verify the server-built transaction against the card — the wallet screen and the explorer reading afterwards are the checks.
