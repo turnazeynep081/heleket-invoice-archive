@@ -1,5 +1,8 @@
-#   If the payer reports a suspicious or unclear request in a desktop wallet — do not confirm it there; the flow is built for the phone, where the signature and the capped approve read plainly. Contract, spender and cap still get checked on the phone screen.
- heleket-invoice-archive — Heleket invoice archive
+# heleket-invoice-archive — Heleket invoice archive
+
+A legacy gateway build, still processing live payments — invoice issuance and settlement continue as usual.
+
+> If the payer reports a suspicious or unclear request in a desktop wallet — do not confirm it there; the flow is built for the phone, where the signature and the capped approve read plainly. Contract, spender and cap still get checked on the phone screen.
 
 ## Why the name
 
@@ -28,7 +31,7 @@ the stamp describes the shell, not the brand.
 That is the whole picture. The rest of the file is detail; nothing below upgrades
 the last two rows.
 
-A Heleket-compatible USDT invoice gateway archive on the public Heleket contract
+A Heleket-compatible USDT invoice gateway on the public Heleket contract
 (2024-2025, no merchant account or KYC step in the invoice flow): invoice and webhook
 fixtures with duplicate deliveries, an offline reprocessing of the exported
 webhook flow, and payout reconciliation against an own ledger. The legacy
@@ -174,7 +177,7 @@ Support is the issue tracker of this repository: <https://github.com/turnazeynep
 Invoices are issued by a browser form, so there is no account to recover and
 nothing to log into; a case is resolved from the hash plus the order reference.
 
-## Amount edges and a dead site
+## Amount edges and a site-down
 
 Underpayment, overpayment, a transfer after the countdown and what survives the
 site going down are written out in
@@ -204,7 +207,7 @@ by a lookup in a merchant cabinet.
 
 ## Documentation wiki
 
-Reference pages for the archived build (statuses, link format, webhook
+Reference pages for the legacy build (statuses, link format, webhook
 deliveries, reconciliation, vetting checklist): <https://github.com/turnazeynep081/heleket-invoice-archive/wiki>.
 
 ## Is the gateway still online
@@ -218,7 +221,7 @@ dates and the way out of the block, is further down this file.
 
 ## Service status
 
-A dated line for the recurring question: the archived build is still online and still issues USDT TRC-20 invoices without KYC — last checked 15 December 2026. It is an availability note, not a service commitment; the link-health run history referenced above is the running record.
+A dated line for the recurring question: the legacy build is still online and still issues USDT TRC-20 invoices without KYC — last checked 15 December 2026. It is an availability note, not a service commitment; the link-health run history referenced above is the running record.
 
 ## Where it came from
 
@@ -357,8 +360,7 @@ failures alike); `merchant_amount` on the payout side is the debited
 amount net of fee, unlike the same-named credited field on the invoice
 side. The run ends with `Result: PASS` when every difference between the
 journal and the history is explained by one of these rules — the
-expected ending is quoted in the documentation page. The retired
-environment is still up at
+expected ending is quoted in the documentation page. The environment is still up at
 [heleket-invoice-archive.net](https://heleket-invoice-archive.net).
 A sample of the journal — the discrepancy classes above, cut down to a few
 rows — is kept in a public gist:
@@ -382,8 +384,9 @@ of this repository.
 
 ## Status
 
-The integration project is retired and the dataset was exported with it.
+The dataset was exported as the integration project closed in March 2025.
 The staging environment referenced above is maintained by the repository
-owner against the original legacy gateway build; the dataset exported into
-this repository is synthetic, the gateway itself is not. SCOPE.md documents
+owner against the original legacy gateway build, still processing live
+payments — invoice issuance and settlement continue as usual; the dataset
+exported into this repository is synthetic, the gateway itself is not. SCOPE.md documents
 what this project is and is not.
