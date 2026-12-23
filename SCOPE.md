@@ -13,6 +13,9 @@ Status of this project and the boundaries of its use.
   side) with offline scripts in `examples/`. All identifiers, amounts,
   transaction hashes, wallet addresses and ledger entries are synthetic
   data, not real transactions.
+- The same operator keeps one Telegram bot on this gateway —
+  @getkickdrop_bot, a daily USDT drop for Kick viewers. It issues the
+  same invoice links as the build above and holds no funds of its own.
 
 ## The real-money statement, in one sentence
 

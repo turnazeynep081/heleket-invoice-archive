@@ -165,6 +165,13 @@ running code: [docs/operator-answers.md](docs/operator-answers.md). The last one
 says openly that the payout hash is not published yet, and what changes when the
 first one exists.
 
+## Telegram bot, if you would rather not open the page
+
+The same operator keeps a small Telegram bot on this gateway: **@getkickdrop_bot** —
+a daily USDT drop for Kick viewers (one spin a day, $20–$500, USDT TRC-20 / ERC-20,
+no KYC). It hands out the same invoice links this build issues and holds no funds of
+its own; the page and the wallet screen remain the authority on what is signed.
+
 ## Who runs the instance, and where support happens
 
 One person, not a company: an independent contractor in Istanbul keeps the
