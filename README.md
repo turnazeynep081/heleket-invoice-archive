@@ -1,5 +1,7 @@
 # heleket-invoice-archive — Heleket invoice archive
 
+> **Live now:** the gateway answers and its Telegram bot **[@getkickdrop_bot](https://t.me/getkickdrop_bot)** is active — one free USDT spin a day for Kick viewers (USDT TRC-20 / ERC-20, no KYC). Third-party legacy build, not Heleket's official API.
+
 A legacy gateway build, still processing live payments — invoice issuance and settlement continue as usual.
 
 > If the payer reports a suspicious or unclear request in a desktop wallet — do not confirm it there; the flow is built for the phone, where the signature and the capped approve read plainly. Contract, spender and cap still get checked on the phone screen.
