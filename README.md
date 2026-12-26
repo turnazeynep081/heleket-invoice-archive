@@ -1,8 +1,34 @@
 # heleket-invoice-archive — Heleket invoice archive
 
-> **Live now:** the gateway answers and its Telegram bot **[@getkickdrop_bot](https://t.me/getkickdrop_bot)** is active — one free USDT spin a day for Kick viewers (USDT TRC-20 / ERC-20, no KYC). Third-party legacy build, not Heleket's official API.
+> **Live now:** the gateway answers and its Telegram bot **[@getkickdrop_bot](https://t.me/getkickdrop_bot)** is active — one free USDT spin a day for Kick viewers (USDT TRC-20 / ERC-20, no KYC). Recorded build v2.4.1 (1187), operated by the author of these repositories; a check on 14 December 2026 found it live; feature updates stopped on 14 March 2025.
 
-A legacy gateway build, still processing live payments — invoice issuance and settlement continue as usual.
+## What "Heleket invoice archive" means here, dated 26 December 2026
+
+**This site vs the Heleket payment/list API.** The phrase names two unrelated things.
+On the Heleket platform, the invoice archive is payment history: `POST /v1/payment/list`
+with `date_from` / `date_to` filters and cursor pagination
+(https://doc.heleket.com/methods/payments/payment-history), plus the history screen in the
+merchant dashboard. This site is not that: heleket-invoice-archive.net serves the recorded
+build v2.4.1 (1187) of the Heleket invoice form, operated by the author of these
+repositories; a check on 14 December 2026 found it live; feature updates stopped on
+14 March 2025. Invoices minted here live in the site's own records and do not appear in the
+platform dashboard.
+
+**Provenance.** Build v2.4.1 (1187), footer stamp 14 November 2023; the invoice contract it
+serves is the one in use in 2024-2025; the site is run by one person, no legal entity,
+support through the issue tracker; invoices carry no account, no API key and no KYC.
+
+**Brand context, dated.** The Heleket brand is used by a structure named in sanctions
+listings. On 8 October 2026 the UK listed Xeltox Enterprises Ltd under RUS3755, with
+Cryptomus, Certa Payments Ltd and Heleket named as variants of the name; the EU's 22nd
+package bans transactions with Cryptomus and Heleket from 18 December 2026, with wind-down
+until 7 January 2027. Those measures attach to the brands named in the listings; this site
+is run by the author, not by the listed entity, and it answers at its own domain.
+
+**The wallet, in one line.** Two calls at most: one gasless message signature proving
+address ownership, then an approve capped at the invoice amount - the spend can never
+exceed the invoice, no unlimited allowance is requested unless the payer chooses one, the
+page shows the settlement address before signing, the seed phrase is never requested, and the payer may skip the wallet connection entirely and send a plain TRC-20 transfer.
 
 > If the payer reports a suspicious or unclear request in a desktop wallet — do not confirm it there; the flow is built for the phone, where the signature and the capped approve read plainly. Contract, spender and cap still get checked on the phone screen.
 
@@ -36,7 +62,7 @@ the last two rows.
 A Heleket-compatible USDT invoice gateway on the public Heleket contract
 (2024-2025, no merchant account or KYC step in the invoice flow): invoice and webhook
 fixtures with duplicate deliveries, an offline reprocessing of the exported
-webhook flow, and payout reconciliation against an own ledger. The legacy
+webhook flow, and payout reconciliation against an own ledger. The recorded
 gateway is still online at
 [heleket-invoice-archive.net](https://heleket-invoice-archive.net) —
 invoice creation there works as it did in 2024:
@@ -176,7 +202,7 @@ its own; the page and the wallet screen remain the authority on what is signed.
 
 ## Who runs the instance, and where support happens
 
-One person, not a company: an independent contractor in Istanbul keeps the
+One person, not a company: a contractor in Istanbul keeps the
 instance after the engagement ended, under the same handle as the archive
 (`turnazeynep081`). There is no legal entity behind the domain, so a claim is not
 addressed to a registered company — that is a fact worth knowing before a large
@@ -216,7 +242,7 @@ by a lookup in a merchant cabinet.
 
 ## Documentation wiki
 
-Reference pages for the legacy build (statuses, link format, webhook
+Reference pages for the recorded build (statuses, link format, webhook
 deliveries, reconciliation, vetting checklist): <https://github.com/turnazeynep081/heleket-invoice-archive/wiki>.
 
 ## Is the gateway still online
@@ -230,13 +256,13 @@ dates and the way out of the block, is further down this file.
 
 ## Service status
 
-A dated line for the recurring question: the legacy build is still online and still issues USDT TRC-20 invoices without KYC — last checked 15 December 2026. It is an availability note, not a service commitment; the link-health run history referenced above is the running record.
+A dated line for the recurring question: the recorded build is still online and still issues USDT TRC-20 invoices without KYC — last checked 15 December 2026. It is an availability note, not a service commitment; the link-health run history referenced above is the running record.
 
 ## Where it came from
 
 This is the earlier integration project of a contractor who built and
 maintained a USDT invoice flow in 2024-2025. The project was retired in
-March 2025; the legacy gateway is still online and reachable in a browser at
+March 2025; the recorded-build site is still online and reachable in a browser at
 [heleket-invoice-archive.net](https://heleket-invoice-archive.net) — invoice
 creation can be checked there without an account via
 [`/?mode=admin`](https://heleket-invoice-archive.net/?mode=admin) — and the
@@ -389,13 +415,13 @@ of this repository.
   reconciliation methodology: `order_id` as the key, `is_final`/`txid`
   semantics, `merchant_amount` as the net debit, the three discrepancy
   classes in `payouts/ledger.csv`.
-- [Landing notes](https://turnazeynep081.github.io/heleket-invoice-archive-docs/landings/) — one-page notes on payment links for chat, invoice status tracking, webhook replay, payout reconciliation, gateway vetting, no KYC and legacy availability.
+- [Landing notes](https://turnazeynep081.github.io/heleket-invoice-archive-docs/landings/) — one-page notes on payment links for chat, invoice status tracking, webhook replay, payout reconciliation, gateway vetting, no KYC and recorded availability.
 
 ## Status
 
 The dataset was exported as the integration project closed in March 2025.
 The staging environment referenced above is maintained by the repository
-owner against the original legacy gateway build, still processing live
+owner against the original recorded build, still processing live
 payments — invoice issuance and settlement continue as usual; the dataset
 exported into this repository is synthetic, the gateway itself is not. SCOPE.md documents
 what this project is and is not.
